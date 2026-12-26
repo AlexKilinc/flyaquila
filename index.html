@@ -579,6 +579,13 @@ input[type="date"]{-webkit-appearance:none;appearance:none;box-sizing:border-box
   background:#fff5f5;border:1px solid #fc8181;border-radius:6px;
   padding:8px 12px;font-size:12px;color:#c53030;display:none;margin-top:8px;
 }
+/* Encart des conditions qui sortent du domaine lu sur l'abaque */
+.abq-warn{
+  background:#fffbeb;border:1px solid #d69e2e;border-radius:6px;
+  padding:8px 12px;font-size:12px;color:#744210;display:none;margin-top:8px;
+  line-height:1.45;
+}
+.abq-warn b{color:#975a16;}
 
 /* ===== BOUTONS PISTE / VENT ===== */
 .btn-grp{display:flex;gap:5px;flex-wrap:wrap;}
@@ -2517,6 +2524,7 @@ canvas{display:block;max-width:100%;}
           </div>
         </div>
         <div id="warnEl">▲ Distance &gt; 700m — vérifier la piste disponible</div>
+        <div id="abqWarn" class="abq-warn"></div>
         <!-- Comparatif mode manuel -->
         <div id="manual-compar" style="display:none;margin-top:10px;background:#f7f8fa;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;"></div>
       </div>
@@ -3086,6 +3094,7 @@ canvas{display:block;max-width:100%;}
         <div style="margin-top:6px;font-size:11px;color:#718096;background:#f7f8fa;padding:5px 10px;border-radius:6px;">
           Gaz réduit · Volets 35° · Freins appliqués · Piste en dur sèche
         </div>
+        <div id="att-abqWarn" class="abq-warn"></div>
         <div style="height:1px;background:#e2e8f0;margin:12px 0;"></div>
         <!-- Longueur piste nécessaire inline -->
         <div class="att-piste-inline">
@@ -6339,6 +6348,39 @@ function setPisteAtt(p){
   if(tab&&tab.classList.contains("active")) computeAtt();
 }
 
+
+// ── Domaine reellement couvert par l'abaque en vent arriere ─────────────────
+// Les traits de vent arriere sont des droites qui MONTENT. Passe une certaine
+// vitesse, celle qui part du point d'entree sort par le haut du cadre : la
+// valeur n'est alors plus lue sur le graphique, elle est extrapolee. La limite
+// depend donc des conditions (altitude, temperature, masse), pas du seul vent :
+// une approche lourde et chaude sort du cadre bien plus tot qu'un vol leger.
+function limiteVentArriere(entree, plafond, fw){
+  if(!(entree > 0)) return 20;
+  for(let k = 0.5; k <= 20; k += 0.5){
+    if(entree * fw(k, "arr") > plafond) return k - 0.5;
+  }
+  return 20;
+}
+function texteVentArriere(entree, plafond, fw, w, wd){
+  if(wd !== "arr" || !(w > 0)) return "";
+  const klim = limiteVentArriere(entree, plafond, fw);
+  let t = "\u25B2 <b>Vent arri\u00e8re " + w + " kt</b> \u2014 v\u00e9rifier la limite de vent arri\u00e8re de l'avion "
+        + "(section Limitations du manuel de vol).";
+  if(w > klim){
+    t += "<br>Dans ces conditions l'abaque n'est gradu\u00e9e que jusqu'\u00e0 <b>"
+       + String(klim).replace(".", ",")
+       + " kt</b> de vent arri\u00e8re : au-del\u00e0, la valeur est extrapol\u00e9e et non lue sur le graphique.";
+  }
+  return t;
+}
+function afficheAvertAbaque(id, texte){
+  const e = document.getElementById(id);
+  if(!e) return;
+  e.innerHTML = texte;
+  e.style.display = texte ? "block" : "none";
+}
+
 function computeAtt(){
   if(!document.getElementById("att-temp")) return; // onglet pas encore rendu
   const t  = +document.getElementById("att-temp").value;
@@ -6381,6 +6423,8 @@ function computeAtt(){
              ? Math.round(d50_base * cf / 5) * 5
              : descente + roul;
 
+  // Plafond du cadre de l'abaque d'atterrissage : 1000 m sur les quatre panneaux
+  afficheAvertAbaque("att-abqWarn", texteVentArriere(base*mf, 1000, wF_att, w, WD_ATT));
   document.getElementById("att-res50").textContent   = d50;
   document.getElementById("att-resRoul").textContent = roul;
   window._att_auto_d50  = d50;
@@ -6436,6 +6480,18 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   const x50  = x50_a(CW);
   const x0ft = x0_a(CW);
 
+  // Tout le trace est confine au cadre de l'abaque. Au-dela du plafond de
+  // 1000 m il n'y a plus de graduation : une ligne qui continuerait au-dessus
+  // du cadre donnerait a une extrapolation l'apparence d'une lecture.
+  const PLAFOND_ATT = 1000;
+  const yPlafond  = rpy_a(PLAFOND_ATT, CW);
+  const horsCadre = apresV > PLAFOND_ATT;
+  const xG = tpx_a(-30, CW);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(xG-2, yPlafond, x0ft-xG+4, y_in-yPlafond+2);
+  ctx.clip();
+
   // ── Reperes d'abscisse : fins et pointilles, ils ne font pas partie de la
   //    construction mais indiquent la valeur entree dans chaque panneau ──
   ctx.save();
@@ -6464,6 +6520,7 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   ctx.lineTo(x50, rpy_a(apresV,CW));              // transfert vers le panneau obstacle
   ctx.lineTo(x0ft, rpy_a(roulNomo,CW));           // parallele a la famille imprimee
   ctx.stroke();
+  ctx.restore();                                   // fin du confinement au cadre
 
   // ── Etiquettes, avec un halo blanc pour rester lisibles par-dessus les
   //    graduations imprimees ──────────────────────────────────────────────
@@ -6478,22 +6535,32 @@ function drawAtt(t,a,m,w,wd,d50,roul){
     ctx.fillText(txt, x, y);
   };
 
-  // Valeurs entrees, posees juste au-dessus de l'axe, a l'interieur du cadre
-  texte(`${t} °C`,  xT, y_in-6, "center");
-  texte(`${m} kg`,  xM, y_in-6, "center");
-  texte(`${w} kt`,  xW, y_in-6, "center");
+  // Valeurs entrees, posees juste au-dessus de l'axe. On les recentre si elles
+  // depassent de leur panneau : a 40 degC et 750 kg, les deux se chevauchaient.
+  const borne = (x,a,b2) => Math.max(a, Math.min(b2, x));
+  const demi = (txt) => txt.length * fs * 0.3;
+  texte(`${t} °C`, borne(xT, xG+demi(`${t} °C`), tpx_a(40,CW)-demi(`${t} °C`)), y_in-6, "center");
+  texte(`${m} kg`, borne(xM, x750+demi(`${m} kg`), mpx_a(550,CW)-demi(`${m} kg`)), y_in-6, "center");
+  texte(`${w} kt`, borne(xW, x0kt+demi(`${w} kt`), wfpx_a(20,CW)-demi(`${w} kt`)), y_in-6, "center");
 
   // Lectures sur les deux axes du panneau obstacle
   const cf = PS_ATT[PT_ATT].r;
   const y50n = rpy_a(apresV,CW), y0n = rpy_a(roulNomo,CW);
   [[x50,y50n],[x0ft,y0n]].forEach(([px,py])=>{
+    if(py < yPlafond) return;                      // pastille hors cadre : non dessinee
     ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2);
     ctx.fillStyle=RED; ctx.fill();
     ctx.strokeStyle="white"; ctx.lineWidth=2; ctx.stroke();
   });
   // a gauche des pastilles : la colonne de droite porte deja les graduations
-  texte(Math.round(apresV/5)*5 + " m",    x50 - r - 6, y50n - r, "right");
-  texte(Math.round(roulNomo/5)*5 + " m",  x0ft - r - 6, y0n + fs, "right");
+  texte(Math.round(apresV/5)*5 + " m",   x50 - r - 6, Math.max(y50n - r, yPlafond + fs), "right");
+  texte(Math.round(roulNomo/5)*5 + " m", x0ft - r - 6, Math.max(y0n + fs, yPlafond + fs), "right");
+
+  // Lecture au-dessus du plafond du cadre : le dire, au lieu de laisser croire
+  // que la valeur a ete lue sur le graphique.
+  if(horsCadre){
+    texte("hors abaque — valeur extrapolée", x50 - r - 6, yPlafond + fs*2.2, "right", Math.round(fs*0.8));
+  }
 
   // ── Correction de piste : c'est une NOTE du manuel, pas une lecture de
   //    l'abaque. Le trace reste celui du nomogramme (piste dure seche) et la
@@ -10584,7 +10651,18 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
   const x0ft    = 1076;                // bord gauche du panneau obstacle
   const x50ft   = 1209;                // bord droit (50 ft)
 
+  // Confinement au cadre. Les panneaux 1 a 3 sont gradues jusqu'a 700 m sur
+  // l'axe roulement, le panneau obstacle jusqu'a 1000 m : deux plafonds, donc
+  // deux rectangles. Au-dela il n'y a plus de graduation, et une ligne qui
+  // continuerait donnerait a une extrapolation l'apparence d'une lecture.
+  const yPlaf13 = rpy(700, CW), yPlaf5 = d5py(1000, CW);
+  const horsCadre = (idx3 > 700) || (d50 > 1000);
+  const xG = tpx(-30, CW);
   ctx.save();
+  ctx.beginPath();
+  ctx.rect(xG-2, yPlaf13, x0ft-xG+4, y_axe-yPlaf13+2);
+  ctx.rect(x0ft-2, yPlaf5, x50ft-x0ft+6, y_axe-yPlaf5+2);
+  ctx.clip();
 
   // Reperes d'abscisse : fins et pointilles, ils ne font pas partie de la
   // construction mais rappellent la valeur entree dans chaque panneau.
@@ -10614,11 +10692,13 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
   ctx.stroke();
 
   // Pastilles sur les deux lectures : roulement a 0 ft, distance a 50 ft
-  [[x0ft, rpy(idx3,CW)], [x50ft, d5py(d50,CW)]].forEach(([px,py])=>{
+  [[x0ft, rpy(idx3,CW), yPlaf13], [x50ft, d5py(d50,CW), yPlaf5]].forEach(([px,py,plaf])=>{
+    if(py < plaf) return;                          // pastille hors cadre : non dessinee
     ctx.beginPath(); ctx.arc(px,py,r,0,2*Math.PI);
     ctx.fillStyle=RED; ctx.fill();
     ctx.strokeStyle=WHITE; ctx.lineWidth=Math.max(2,lw); ctx.stroke();
   });
+  ctx.restore();                                   // fin du confinement au cadre
 
   // ── Etiquettes, halo blanc pour rester lisibles sur les graduations ─────
   const fs=Math.max(10, Math.round(CW/90));
@@ -10629,11 +10709,19 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
     ctx.strokeText(txt,x,y);
     ctx.fillStyle="rgba(200,20,20,.95)"; ctx.fillText(txt,x,y);
   };
-  texte(`${t} °C`, pt1x, y_axe-6, "center");
-  texte(`${m} kg`, pt2x, y_axe-6, "center");
-  texte(`${w} kt${wd==="arr"?" arr.":""}`, pt3x, y_axe-6, "center");
-  texte(`${Math.round(idx3/5)*5} m`, x0ft-r-5, rpy(idx3,CW)+fs, "right");
-  texte(`${Math.round(d50/5)*5} m`,  x50ft+r+5, d5py(d50,CW)-r, "left");
+  // Recentrees si elles depassent de leur panneau : a 40 degC et 750 kg, les
+  // deux premieres se chevauchaient.
+  const borne = (x,a2,b2) => Math.max(a2, Math.min(b2, x));
+  const demi = (txt) => txt.length * fs * 0.3;
+  const eT = `${t} °C`, eM = `${m} kg`, eW = `${w} kt${wd==="arr"?" arr.":""}`;
+  texte(eT, borne(pt1x, xG+demi(eT), tpx(40,CW)-demi(eT)), y_axe-6, "center");
+  texte(eM, borne(pt2x, x750+demi(eM), mpx(550,CW)-demi(eM)), y_axe-6, "center");
+  texte(eW, borne(pt3x, x0kt+demi(eW), wfpx(20,CW)-demi(eW)), y_axe-6, "center");
+  texte(`${Math.round(idx3/5)*5} m`, x0ft-r-5, Math.max(rpy(idx3,CW)+fs, yPlaf13+fs), "right");
+  texte(`${Math.round(d50/5)*5} m`,  x50ft+r+5, Math.max(d5py(d50,CW)-r, yPlaf5+fs), "left");
+  if(horsCadre){
+    texte("hors abaque — valeur extrapolée", x0ft-r-5, yPlaf13+fs*2.2, "right", Math.round(fs*0.8));
+  }
 
   // Correction de piste : c'est une NOTE du manuel, pas une lecture de
   // l'abaque. Le trace reste celui du nomogramme (piste dure seche).
@@ -11044,6 +11132,8 @@ function compute(){
                   : roul + descente;
   const isa =Math.round(t-ISA(a));
 
+  // Plafond du cadre : 700 m sur l'axe roulement, qui porte les panneaux 1 a 3
+  afficheAvertAbaque("abqWarn", texteVentArriere(idx1*mf, 700, wF, w, WD));
   document.getElementById("resRoul").textContent=roul;
   document.getElementById("res50").textContent=d50;
   document.getElementById("detISA").textContent=(isa>=0?"+":"")+isa+"°C";
@@ -12508,7 +12598,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-04';
+const APP_VERSION = '12-26-07';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
