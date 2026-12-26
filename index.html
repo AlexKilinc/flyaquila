@@ -6225,12 +6225,20 @@ function x0_a(cw)     { return Math.round(CA.x_0ft*cw/IMG_W_ATT); }
 // Calibrees depuis exemple: 1000ft/20degC/650kg/0kt -> base ~ 355m
 // (380m avec 10kt face, facteur vent ~0.935 -> 380/0.935~406... ajustons)
 // Approche: bR_att(t,a) donne distance ref pour masse=ref(700kg), vent=0, piste dure
+// Distance d'atterrissage 50 ft, panneau 1 du nomogramme : masse de reference
+// 750 kg, vent nul, piste dure seche. Valeurs NUMERISEES sur les courbes
+// imprimees de l'abaque (suivi de pixels, ajustement quadratique, residu
+// < 1,6 m). La table precedente etait ajustee sur le seul exemple du manuel
+// et s'ecartait du nomogramme jusqu'a 11 % des qu'on s'en eloignait.
+// La ligne MSL est reconstruite a partir de la ligne 2000 ft (rapport 1,108
+// mesure, constant a 0,2 % pres) : le texte « MSL / ISA » du graphe traverse
+// cette courbe et empeche son suivi direct au-dela de +19 degC.
 const AC_ATT = [
-  {a:0,    T:[-30,-20,-10,0,10,20,30,40], D:[360,387,415,446,483,522,566,614]},
-  {a:2000, T:[-30,-20,-10,0,10,20,30,40], D:[406,437,470,507,548,594,644,697]},
-  {a:4000, T:[-30,-20,-10,0,10,20,30,40], D:[459,494,533,576,622,675,730,793]},
-  {a:6000, T:[-30,-20,-10,0,10,20,30,40], D:[520,561,605,653,706,766,830,900]},
-  {a:8000, T:[-30,-20,-10,0,10,20,30,40], D:[590,636,688,742,802,871,944,1024]},
+  {a:0,    T:[-30,-20,-10,0,10,20,30,40], D:[406,426,446,467,487,507,528,550]},
+  {a:2000, T:[-30,-20,-10,0,10,20,30,40], D:[450,472,494,517,540,562,585,609]},
+  {a:4000, T:[-30,-20,-10,0,10,20,30,40], D:[499,523,548,573,598,624,649,675]},
+  {a:6000, T:[-30,-20,-10,0,10,20,30,40], D:[554,581,608,636,664,692,720,749]},
+  {a:8000, T:[-30,-20,-10,0,10,20,30,40], D:[616,646,677,708,739,770,802,833]},
 ];function bR_att(t,a){
   if(a<=AC_ATT[0].a){const c=AC_ATT[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   if(a>=AC_ATT[AC_ATT.length-1].a){const c=AC_ATT[AC_ATT.length-1];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
@@ -6244,12 +6252,24 @@ const AC_ATT = [
   }
 }
 
-// Facteur masse atterrissage (interpole depuis tableau: 750->1.0, 600->0.72)
-function mF_att(m){ return L([[550,0.591],[600,0.72],[650,0.83],[700,0.935],[750,1.0]],m); }
+// Facteur masse atterrissage, MESURE sur le panneau 2 du nomogramme (rapport
+// sortie/entree releve sur 7 a 8 courbes, dispersion <= 0,013).
+// L'abaque ne fait varier la distance que de 12 % entre 750 et 550 kg, la ou
+// l'ancienne table la faisait varier de 41 %. C'est coherent avec la table de
+// vitesses du manuel : 65 kt a 50 ft QUELLE QUE SOIT la masse — seul le
+// roulement change. L'ancienne table sous-estimait la distance a basse masse.
+function mF_att(m){ return L([[550,0.881],[575,0.895],[600,0.911],[625,0.926],
+                              [650,0.942],[675,0.958],[700,0.973],[725,0.987],[750,1.0]],m); }
 
-// Facteur vent atterrissage (identique decollage)
+// Facteur vent atterrissage (identique au decollage : les deux abaques
+// partagent le meme panneau vent, verifie par mesure).
+// Vent de face MESURE sur le nomogramme (5 courbes, dispersion <= 0,002).
+// L'ancienne table etait trop prudente : 0,82 a 10 kt au lieu de 0,775.
+// Vent arriere INCHANGE : les courbes en pointilles de l'abaque sont trop
+// fines pour etre relevees au pixel — valeurs d'origine conservees, a
+// verifier sur le manuel papier.
 function wF_att(k,d){
-  if(d==="face") return L([[0,1.0],[2,.96],[4,.92],[6,.88],[8,.85],[10,.82],[12,.79],[14,.76],[16,.73],[18,.71],[20,.68]],k);
+  if(d==="face") return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
   return L([[0,1.0],[2,1.08],[4,1.17],[6,1.27],[8,1.38],[10,1.50],[12,1.63],[14,1.77],[16,1.92],[18,2.08],[20,2.25]],k);
 }
 
@@ -10347,12 +10367,20 @@ window.onload = function() { setTimeout(function() { window.print(); }, 800); };
 // ===== PERFORMANCE =====
 
 
+// Roulement au decollage, panneau 1 du nomogramme : masse de reference 750 kg,
+// vent nul, piste dure seche. Valeurs NUMERISEES sur les courbes imprimees
+// (suivi de pixels, residu < 2,6 m). L'ancienne table etait ajustee sur le
+// seul exemple du manuel et sous-estimait le roulement jusqu'a 30 % a basse
+// masse et par temps froid.
+// La ligne 6000 ft est reconstruite en moyenne geometrique des lignes 4000 et
+// 8000 ft (le texte du graphe empeche son suivi direct) : la valeur obtenue a
+// -30 degC, 292 m, reproduit la mesure directe de 291 m.
 const AC=[
-  {a:0,    T:[-30,-20,-10,0,10,20,30,40],D:[119,135,153,171,193,216,243,271]},
-  {a:2000, T:[-30,-20,-10,0,10,20,30,40],D:[144,163,184,206,231,259,290,325]},
-  {a:4000, T:[-30,-20,-10,0,10,20,30,40],D:[175,198,223,250,280,314,352,394]},
-  {a:6000, T:[-30,-20,-10,0,10,20,30,40],D:[213,240,270,304,340,382,427,478]},
-  {a:8000, T:[-30,-20,-10,0,10,20,30,40],D:[259,291,329,369,414,464,519,582]},
+  {a:0,    T:[-30,-20,-10,0,10,20,30,40],D:[193,206,220,234,248,262,277,293]},
+  {a:2000, T:[-30,-20,-10,0,10,20,30,40],D:[221,236,251,267,284,300,318,336]},
+  {a:4000, T:[-30,-20,-10,0,10,20,30,40],D:[253,271,289,307,326,345,365,385]},
+  {a:6000, T:[-30,-20,-10,0,10,20,30,40],D:[292,312,333,354,375,398,421,444]},
+  {a:8000, T:[-30,-20,-10,0,10,20,30,40],D:[336,359,383,407,432,458,485,513]},
 ];
 const PS={
   dur_sec:  {l:"Piste dure seche",  r:1.00, n:"Reference"},
@@ -10370,9 +10398,16 @@ function bR(t,a){
   if(a>=AC[AC.length-1].a){const c=AC[AC.length-1];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   for(let i=0;i<AC.length-1;i++){if(a>=AC[i].a&&a<=AC[i+1].a){const tt=(a-AC[i].a)/(AC[i+1].a-AC[i].a);const d1=L(AC[i].T.map((x,j)=>[x,AC[i].D[j]]),t);const d2=L(AC[i+1].T.map((x,j)=>[x,AC[i+1].D[j]]),t);return d1+tt*(d2-d1);}}
 }
-function mF(m){return L([[550,.52],[575,.57],[600,.63],[625,.70],[650,.77],[675,.85],[700,.93],[725,.96],[750,1.0]],m);}
+// Facteur masse decollage, MESURE sur le panneau 2 du nomogramme (8 courbes,
+// dispersion <= 0,010). La valeur a 550 kg est extrapolee d'un pas : le suivi
+// s'arrete juste avant le bord droit du panneau.
+function mF(m){return L([[550,.625],[575,.672],[600,.719],[625,.765],[650,.814],[675,.864],[700,.909],[725,.957],[750,1.0]],m);}
+// Vent de face MESURE sur le nomogramme. Les panneaux vent du decollage et de
+// l'atterrissage sont identiques : 0,888 / 0,775 / 0,686 / 0,623 a 5, 10, 15 et
+// 20 kt sur les deux abaques. Vent arriere INCHANGE (courbes en pointilles non
+// relevables au pixel) — a verifier sur le manuel papier.
 function wF(k,d){
-  if(d==="face")return L([[0,1.0],[2,.96],[4,.92],[6,.88],[8,.85],[10,.82],[12,.79],[14,.76],[16,.73],[18,.71],[20,.68]],k);
+  if(d==="face")return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
   return L([[0,1.0],[2,1.08],[4,1.17],[6,1.27],[8,1.38],[10,1.50],[12,1.63],[14,1.77],[16,1.92],[18,2.08],[20,2.25]],k);
 }
 function r50(r){return L([[80,155],[100,190],[120,225],[150,283],[180,340],[200,378],[240,450],[280,528],[320,608],[370,700],[420,795],[470,893]],r);}
@@ -12331,7 +12366,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '10-26-13';
+const APP_VERSION = '12-26-01';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
