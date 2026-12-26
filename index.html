@@ -240,35 +240,87 @@ body::before{
 }
 .tab-btn{
   position:relative;
+  /* La languette descend jusqu'à la ligne de la barre (sinon elle flotte) */
   align-self:stretch;
   display:inline-flex;align-items:center;justify-content:center;
-  padding:10px 15px 13px;border:none;background:transparent;color:#64748b;
+  padding:10px 14px 13px;border:none;background:transparent;color:#64748b;
   cursor:pointer;font-size:12px;font-weight:600;
-  border-radius:8px 8px 0 0;
-  transition:color .18s ease, background-color .18s ease;
+  border-radius:9px 9px 0 0;
+  transition:color .18s ease, background .18s ease;
   white-space:nowrap;margin-bottom:0;flex-shrink:0;
   min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
-/* Soulignement : une simple barre a bouts arrondis, centree sous le libelle et
-   posee sur la ligne de la barre d'onglets. Elle remplace la languette de
-   dossier, dont les raccords concaves — deux quarts de cercle traces au
-   radial-gradient de part et d'autre de la base — alourdissaient la barre.
-   La barre prend la couleur du texte : grise au survol, rouge quand l'onglet
-   est actif. */
+/* Soulignement d'onglet : barre arrondie qui se déploie, posée JUSTE AU-DESSUS
+   de la ligne de la barre (bottom:2px) — elle ne la recouvre jamais. */
 .tab-btn::after{
-  content:'';position:absolute;left:15px;right:15px;bottom:0;height:3px;
-  background:currentColor;border-radius:999px;
-  opacity:0;transform:scaleX(.4);transform-origin:center;
-  transition:transform .22s cubic-bezier(.4,0,.2,1), opacity .16s ease;
+  content:'';position:absolute;left:9px;right:9px;bottom:2px;height:3px;
+  background:transparent;border-radius:3px 3px 0 0;
+  opacity:0;transform:scaleX(.35);transform-origin:center bottom;
+  transition:transform .2s ease, opacity .2s ease, background-color .2s ease;
 }
-.tab-btn:hover{ color:#334155;background-color:#f1f5f9; }
-.tab-btn:hover::after{ opacity:.32;transform:scaleX(1); }
-.tab-btn:active{ background-color:#e6ebf2; }
+/* Survol d'un onglet inactif : le fond s'arrête 2 px avant le bas, la ligne
+   grise de la barre reste donc continue et visible sous la languette
+   survolée (aucun débordement gris sur la ligne). */
+.tab-btn:hover{
+  color:#1a1a2e;
+  background:linear-gradient(#eef2f7,#eef2f7) no-repeat 0 0/100% calc(100% - 2px);
+}
+.tab-btn:hover::after{background:#c2ccda;opacity:1;transform:scaleX(1);}
+.tab-btn:active{
+  background:linear-gradient(#e6ebf2,#e6ebf2) no-repeat 0 0/100% calc(100% - 2px);
+}
+/* Onglet sélectionné : languette de dossier au premier plan — filet gris sur le
+   bord supérieur et les côtés, qui rejoint la ligne grise de la barre ; celle-ci
+   est interrompue sous l'onglet (fond blanc débordant de 2px) ; liseré rouge du
+   thème posé sur l'arête haute. */
 .tab-btn.active{
-  color:#e94560;font-weight:800;background-color:transparent;
+  color:#e94560;font-weight:800;
+  /* Même gris que le fond de l'application : la languette et la feuille du
+     dessous ne font qu'un, la ligne de la barre disparaît sous l'onglet. */
+  /* Contour : un seul et même filet (2 px, #d5dce6) pour la ligne de la barre,
+     les côtés de la languette et les deux arrondis de la base. Les côtés
+     s'arrêtent exactement là où l'arrondi prend le relais (12 px du bas), sans
+     chevauchement ni segment résiduel. */
+  background:
+    linear-gradient(#d5dce6,#d5dce6) no-repeat 0 9px/2px calc(100% - 21px),
+    linear-gradient(#d5dce6,#d5dce6) no-repeat 100% 9px/2px calc(100% - 21px),
+    #f0f2f5;
+  border:none;border-top:1px solid #d5dce6;
+  border-radius:10px 10px 0 0;
+  padding:9px 14px 13px;
+  box-shadow:inset 0 3px 0 #e94560;
+  z-index:1;
+  /* Bascule INSTANTANÉE : sans cela, le fond de la languette et surtout le
+     raccord de droite (qui hérite de l'animation du soulignement de survol)
+     apparaissaient en fondu/écrasés pendant ~0,2 s — d'où la petite zone grise
+     qui « apparaissait puis disparaissait » au clic. */
+  transition:none;
 }
-.tab-btn.active:hover{ color:#e94560;background-color:#fdf0f3; }
-.tab-btn.active::after{ opacity:1;transform:scaleX(1); }
+  .tab-btn.active:hover{color:#e94560;}
+/* Raccords (congés) de part et d'autre de la base : quart de cercle de rayon
+   10 px tracé avec le MÊME filet de 2 px. Il part exactement de la ligne de la
+   barre (côté extérieur) et arrive exactement sur le côté de la languette
+   (côté intérieur) : le tracé est continu, sans rupture d'épaisseur ni de
+   teinte. Sous la courbe, l'évasement est rempli du gris de la languette —
+   identique au fond de l'application, donc la ligne de la barre disparaît
+   proprement sous l'onglet. */
+.tab-btn.active::before,
+.tab-btn.active::after{
+  content:'';position:absolute;bottom:0;width:12px;height:12px;
+  pointer-events:none;border-radius:0;opacity:1;transform:none;box-shadow:none;
+  transition:none;   /* dessin immédiat, aucun fondu ni écrasement au clic */
+  -webkit-mask-image:none;mask-image:none;
+}
+.tab-btn.active::before{
+  left:-10px;right:auto;display:block;
+  background:radial-gradient(circle at 0 0,
+    rgba(213,220,230,0) 9.6px, #d5dce6 10.2px, #d5dce6 11.8px, #f0f2f5 12.4px);
+}
+.tab-btn.active::after{
+  right:-10px;left:auto;display:block;
+  background:radial-gradient(circle at 100% 0,
+    rgba(213,220,230,0) 9.6px, #d5dce6 10.2px, #d5dce6 11.8px, #f0f2f5 12.4px);
+}
 .tab-btn:focus-visible{outline:none;box-shadow:inset 0 0 0 2px rgba(233,69,96,.45);}
 
 /* ===== Ordre logique sur TOUS les écrans : Nav → Date → CDB → onglets ===== */
@@ -12601,7 +12653,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-09';
+const APP_VERSION = '12-26-10';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
