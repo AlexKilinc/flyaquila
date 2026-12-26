@@ -240,87 +240,35 @@ body::before{
 }
 .tab-btn{
   position:relative;
-  /* La languette descend jusqu'à la ligne de la barre (sinon elle flotte) */
   align-self:stretch;
   display:inline-flex;align-items:center;justify-content:center;
-  padding:10px 14px 13px;border:none;background:transparent;color:#64748b;
+  padding:10px 15px 13px;border:none;background:transparent;color:#64748b;
   cursor:pointer;font-size:12px;font-weight:600;
-  border-radius:9px 9px 0 0;
-  transition:color .18s ease, background .18s ease;
+  border-radius:8px 8px 0 0;
+  transition:color .18s ease, background-color .18s ease;
   white-space:nowrap;margin-bottom:0;flex-shrink:0;
   min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
-/* Soulignement d'onglet : barre arrondie qui se déploie, posée JUSTE AU-DESSUS
-   de la ligne de la barre (bottom:2px) — elle ne la recouvre jamais. */
+/* Soulignement : une simple barre a bouts arrondis, centree sous le libelle et
+   posee sur la ligne de la barre d'onglets. Elle remplace la languette de
+   dossier, dont les raccords concaves — deux quarts de cercle traces au
+   radial-gradient de part et d'autre de la base — alourdissaient la barre.
+   La barre prend la couleur du texte : grise au survol, rouge quand l'onglet
+   est actif. */
 .tab-btn::after{
-  content:'';position:absolute;left:9px;right:9px;bottom:2px;height:3px;
-  background:transparent;border-radius:3px 3px 0 0;
-  opacity:0;transform:scaleX(.35);transform-origin:center bottom;
-  transition:transform .2s ease, opacity .2s ease, background-color .2s ease;
+  content:'';position:absolute;left:15px;right:15px;bottom:0;height:3px;
+  background:currentColor;border-radius:999px;
+  opacity:0;transform:scaleX(.4);transform-origin:center;
+  transition:transform .22s cubic-bezier(.4,0,.2,1), opacity .16s ease;
 }
-/* Survol d'un onglet inactif : le fond s'arrête 2 px avant le bas, la ligne
-   grise de la barre reste donc continue et visible sous la languette
-   survolée (aucun débordement gris sur la ligne). */
-.tab-btn:hover{
-  color:#1a1a2e;
-  background:linear-gradient(#eef2f7,#eef2f7) no-repeat 0 0/100% calc(100% - 2px);
-}
-.tab-btn:hover::after{background:#c2ccda;opacity:1;transform:scaleX(1);}
-.tab-btn:active{
-  background:linear-gradient(#e6ebf2,#e6ebf2) no-repeat 0 0/100% calc(100% - 2px);
-}
-/* Onglet sélectionné : languette de dossier au premier plan — filet gris sur le
-   bord supérieur et les côtés, qui rejoint la ligne grise de la barre ; celle-ci
-   est interrompue sous l'onglet (fond blanc débordant de 2px) ; liseré rouge du
-   thème posé sur l'arête haute. */
+.tab-btn:hover{ color:#334155;background-color:#f1f5f9; }
+.tab-btn:hover::after{ opacity:.32;transform:scaleX(1); }
+.tab-btn:active{ background-color:#e6ebf2; }
 .tab-btn.active{
-  color:#e94560;font-weight:800;
-  /* Même gris que le fond de l'application : la languette et la feuille du
-     dessous ne font qu'un, la ligne de la barre disparaît sous l'onglet. */
-  /* Contour : un seul et même filet (2 px, #d5dce6) pour la ligne de la barre,
-     les côtés de la languette et les deux arrondis de la base. Les côtés
-     s'arrêtent exactement là où l'arrondi prend le relais (12 px du bas), sans
-     chevauchement ni segment résiduel. */
-  background:
-    linear-gradient(#d5dce6,#d5dce6) no-repeat 0 9px/2px calc(100% - 21px),
-    linear-gradient(#d5dce6,#d5dce6) no-repeat 100% 9px/2px calc(100% - 21px),
-    #f0f2f5;
-  border:none;border-top:1px solid #d5dce6;
-  border-radius:10px 10px 0 0;
-  padding:9px 14px 13px;
-  box-shadow:inset 0 3px 0 #e94560;
-  z-index:1;
-  /* Bascule INSTANTANÉE : sans cela, le fond de la languette et surtout le
-     raccord de droite (qui hérite de l'animation du soulignement de survol)
-     apparaissaient en fondu/écrasés pendant ~0,2 s — d'où la petite zone grise
-     qui « apparaissait puis disparaissait » au clic. */
-  transition:none;
+  color:#e94560;font-weight:800;background-color:transparent;
 }
-  .tab-btn.active:hover{color:#e94560;}
-/* Raccords (congés) de part et d'autre de la base : quart de cercle de rayon
-   10 px tracé avec le MÊME filet de 2 px. Il part exactement de la ligne de la
-   barre (côté extérieur) et arrive exactement sur le côté de la languette
-   (côté intérieur) : le tracé est continu, sans rupture d'épaisseur ni de
-   teinte. Sous la courbe, l'évasement est rempli du gris de la languette —
-   identique au fond de l'application, donc la ligne de la barre disparaît
-   proprement sous l'onglet. */
-.tab-btn.active::before,
-.tab-btn.active::after{
-  content:'';position:absolute;bottom:0;width:12px;height:12px;
-  pointer-events:none;border-radius:0;opacity:1;transform:none;box-shadow:none;
-  transition:none;   /* dessin immédiat, aucun fondu ni écrasement au clic */
-  -webkit-mask-image:none;mask-image:none;
-}
-.tab-btn.active::before{
-  left:-10px;right:auto;display:block;
-  background:radial-gradient(circle at 0 0,
-    rgba(213,220,230,0) 9.6px, #d5dce6 10.2px, #d5dce6 11.8px, #f0f2f5 12.4px);
-}
-.tab-btn.active::after{
-  right:-10px;left:auto;display:block;
-  background:radial-gradient(circle at 100% 0,
-    rgba(213,220,230,0) 9.6px, #d5dce6 10.2px, #d5dce6 11.8px, #f0f2f5 12.4px);
-}
+.tab-btn.active:hover{ color:#e94560;background-color:#fdf0f3; }
+.tab-btn.active::after{ opacity:1;transform:scaleX(1); }
 .tab-btn:focus-visible{outline:none;box-shadow:inset 0 0 0 2px rgba(233,69,96,.45);}
 
 /* ===== Ordre logique sur TOUS les écrans : Nav → Date → CDB → onglets ===== */
@@ -1459,6 +1407,39 @@ canvas{display:block;max-width:100%;}
 @keyframes syncSpin{to{transform:rotate(360deg)}}
 /* ℹ/nuage : paire du bandeau sur grand écran, paire de la barre avion sur mobile */
 @media(min-width:861px){ #btn-sync-m, #btn-info-m{display:none !important;} }
+
+/* ═══ Alignement des deux rangees d'actions de l'en-tete (desktop) ═══
+   Les actions se lisent en deux colonnes : Exit au-dessus de SAVE, et la paire
+   de boutons ronds au-dessus de PDF. Sans largeur imposee, chaque bouton prenait
+   celle de son contenu : les bords droits etaient decales de 10 px d'une rangee
+   a l'autre, et le groupe de ronds etait 11 px plus etroit que PDF.
+   Les deux colonnes font la meme largeur et les deux rangees le meme ecart.
+   Limite au-dela de 1200 px : en dessous, les mises en page tablette compactent
+   deja ces boutons (Exit en icone seule, etc.). */
+@media (min-width:1200px){
+  /* 86 px : largeur naturelle de SAVE, que son contenu empeche de reduire
+     (un element flex ne descend pas sous sa taille minimale). C'est donc elle
+     qui fixe la colonne, et les boutons ronds s'y calent. */
+  :root{ --hdr-col: 86px; --hdr-gap: 6px; }
+  #header-right{ gap:var(--hdr-gap); }
+  #bar-actions{ gap:var(--hdr-gap); }
+  #btn-exit, #btn-save-bar, #btn-pdf-bar{
+    width:var(--hdr-col);
+    justify-content:center;
+    flex-shrink:0;
+  }
+  #hdr-round-group{
+    width:var(--hdr-col);
+    display:flex;align-items:center;justify-content:space-between;
+    flex-shrink:0;
+  }
+  /* 2 x 38 + 10 d'ecart = 86 : les pastilles restent rondes et le groupe
+     occupe exactement la largeur du bouton PDF. */
+  #hdr-round-group > button{ width:38px !important;height:38px;padding:0; }
+}
+/* En dessous de 1200 px le groupe reste un simple conteneur transparent : il ne
+   doit ni imposer de largeur ni casser l'alignement des boutons ronds. */
+#hdr-round-group{ display:flex;align-items:center;gap:6px; }
 @media(max-width:860px){ #btn-sync, #btn-info{display:none !important;} }
 .sync-spin{animation:syncSpin 1s linear infinite;transform-origin:center;}
 /* Titre au-dessus des champs */
@@ -2165,12 +2146,15 @@ canvas{display:block;max-width:100%;}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Admin
     </button>
     <!-- Bouton Déconnexion -->
-    <button class="hdr-btn" onclick="doLogout()" title="Se déconnecter"
+    <button class="hdr-btn" id="btn-exit" onclick="doLogout()" title="Se déconnecter"
       style="border-color:rgba(255,255,255,0.12);color:#718096;"
       onmouseover="this.style.borderColor='#718096';this.style.color='#a0aec0'"
       onmouseout="this.style.borderColor='rgba(255,255,255,0.12)';this.style.color='#718096'">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Exit
     </button>
+    <!-- Les deux boutons ronds forment un groupe de largeur fixe, cale sur le
+         bouton PDF de la ligne du dessous (voir --hdr-col-b). -->
+    <div id="hdr-round-group">
     <!-- Bouton rond Synchronisation cloud : bordure rouge = modifications non
          synchronisées, verte = synchronisé (synchro auto au lancement puis
          toutes les 5 min, silencieuse ; clic = synchro manuelle avec message) -->
@@ -2186,6 +2170,7 @@ canvas{display:block;max-width:100%;}
       onmouseout="this.style.borderColor='rgba(255,255,255,0.2)';this.style.color='#a0aec0'">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
     </button>
+    </div>
   </div>
 </div>
 
@@ -2289,7 +2274,7 @@ canvas{display:block;max-width:100%;}
       </div>
     </fieldset>
     <div id="bar-actions" style="display:flex;gap:6px;align-items:center;">
-    <button onclick="saveToHistoryOnly()" title="Enregistrer dans l'historique (sans PDF)"
+    <button id="btn-save-bar" onclick="saveToHistoryOnly()" title="Enregistrer dans l'historique (sans PDF)"
       style="padding:6px 10px;background:#16213e;color:#fff;border:1px solid #2c5282;border-radius:6px;
              cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center;gap:4px;">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -12616,7 +12601,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-08';
+const APP_VERSION = '12-26-09';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
