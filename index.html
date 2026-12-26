@@ -2161,7 +2161,7 @@ canvas{display:block;max-width:100%;}
     <h1>App</h1>
   </div>
   <div id="header-airac" title="Origine des données aérodromes / AIRAC utilisées">
-    <span class="airac-label">DONNÉES</span><span class="airac-val">XML AIRAC 11/26</span>
+    <span class="airac-label">DONNÉES</span><span class="airac-val">XML AIRAC 13/26</span>
   </div>
   <div id="header-right">
     <div id="header-warn" onclick="showCdbWarning()" title="Le CDB est responsable de ses calculs — Manuel de Vol">
@@ -4393,12 +4393,12 @@ function resetAerodromes() {
 }
 
 // ═══════════════════════════════════════════════════════
-// BASE AÉRODROMES FRANÇAIS — 434 aérodromes (AIRAC cycle 11/26)
+// BASE AÉRODROMES FRANÇAIS — 434 aérodromes (AIRAC cycle 13/26)
 // Champs : i=ICAO, s=Statut(CAP/RST/PRV), n=Nom, e=Altitude_ft,
 //          tc=Type_Contrôle, r=Radio_Principal,
 //          f=Fréquences par service avec horaires (ordre ATIS/SOL/TWR/APP/FIS/VDF/AFIS/A/A, si applicable),
 //          np=Nb_Pistes, dp=Détail_Pistes, tdp=Alt_Tour_de_Piste_ft (si dispo), c=Commune
-// Source : SIA / AIP France — AIRAC cycle 11/26 (2026-10-29)
+// Source : SIA / AIP France — AIRAC cycle 13/26 (2026-12-24)
 // ═══════════════════════════════════════════════════════
 const FR_AERODROMES = [
   {"i":"LF01","s":"PRV","n":"ALBE","e":0,"tc":"NIL","np":1,"dp":"08/26* (400m, revêtue)"},
@@ -4437,7 +4437,7 @@ const FR_AERODROMES = [
   {"i":"LFAX","s":"CAP","n":"MORTAGNE AU PERCHE","e":886,"tc":"NIL","np":1,"dp":"07/25* (720m, revêtue)"},
   {"i":"LFAY","s":"CAP","n":"AMIENS-GLISY","e":208,"tc":"A/A","r":"AMIENS","f":"A/A 119.890 (H24)","np":2,"dp":"12/30* (1292m, revêtue) ; 12R/30L (900m, non revêtue)","c":"7 km ESE Amiens"},
   {"i":"LFBA","s":"CAP","n":"AGEN LA GARENNE","e":204,"tc":"TWR","r":"AGEN Tour","f":"ATIS 129.605 (H24) ; TWR 121.305 (HO) ; A/A 121.305 (HX)","np":1,"dp":"11/29* (2165m, revêtue)","c":"3 km SW Agen"},
-  {"i":"LFBD","s":"CAP","n":"BORDEAUX MERIGNAC","e":166,"tc":"TWR","r":"MERIGNAC Sol","f":"ATIS 131.155 (H24) ; SOL 121.905 (H24) / 121.730 (H24) ; APP 121.205 (H24) / 119.275 (H24) ; FIS 120.575 (H24) ; VDF 118.300 (H24) / 120.575 (H24)","np":2,"dp":"11/29 (2415m, enrobé bitumineux) ; 05/23* (3100m, enrobé bitumineux)","c":"10 km Ouest de Bordeaux / 10 km West of Bordeaux"},
+  {"i":"LFBD","s":"CAP","n":"BORDEAUX MERIGNAC","e":166,"tc":"TWR","r":"MERIGNAC Sol","f":"ATIS 131.155 (H24) ; SOL 121.905 (H24) / 121.730 (H24) ; APP 121.205 (H24) / 119.275 (H24) ; FIS 120.575 (H24) ; VDF 118.305 (H24) / 120.575 (H24)","np":2,"dp":"11/29 (2415m, enrobé bitumineux) ; 05/23* (3100m, enrobé bitumineux)","c":"10 km Ouest de Bordeaux / 10 km West of Bordeaux"},
   {"i":"LFBE","s":"CAP","n":"BERGERAC DORDOGNE PERIGORD","e":172,"tc":"TWR","r":"BERGERAC Tour","f":"ATIS 127.480 (HO) ; TWR 119.805 (HO)","np":2,"dp":"09/27* (2205m, béton bitumineux) ; 09R/27L (770m, non revêtue)","c":"3 km SSE BERGERAC (24 - Dordogne)"},
   {"i":"LFBF","s":"CAP","n":"TOULOUSE FRANCAZAL","e":535,"tc":"AFIS","r":"FRANCAZAL Information","f":"AFIS 118.805 (HO)","np":1,"dp":"11/29* (1800m, enrobé bitumineux)","c":"4.3 NM SW TOULOUSE (31-HAUTE GARONNE)"},
   {"i":"LFBG","s":"RST","n":"COGNAC CHATEAUBERNARD","e":103,"tc":"TWR","r":"COGNAC Tour","f":"TWR 257.800 (HX) / 253.200 (HX) ; APP 121.500 (HX) / 142.450 (HX) ; VDF 121.500 (HX) / 138.025 (HX)","np":2,"dp":"05/23* (2422m, revêtue) ; 08/26 (1814m, revêtue)","c":"2.8 Km S COGNAC (16 - CHARENTE)"},
@@ -4456,7 +4456,7 @@ const FR_AERODROMES = [
   {"i":"LFBX","s":"CAP","n":"PERIGUEUX BASSILLAC","e":328,"tc":"AFIS","r":"PERIGUEUX Information","f":"AFIS 118.780 (HO)","np":2,"dp":"11/29* (1750m, revêtue) ; 11L/29R (845m, non revêtue)","c":"8 km ENE Périgueux"},
   {"i":"LFBY","s":"RST","n":"DAX SEYRESSE","e":102,"tc":"TWR","r":"DAX Tour","f":"ATIS 140.075 (HO) ; SOL 121.775 (HO) ; TWR 336.550 (HO) / 40.800 (HO) ; APP 335.775 (HO) / 122.050 (HO)","np":1,"dp":"07/25* (800m, macadam)","c":"2.5Km SW DAX (40 - LANDES)  /  2.5Km SW DAX (40 - LANDES)"},
   {"i":"LFBZ","s":"CAP","n":"BIARRITZ PAYS BASQUE","e":245,"tc":"TWR","r":"BIARRITZ Tour","f":"ATIS 128.230 (HO) ; SOL 121.955 (HO) ; TWR 118.705 (HO) ; APP 125.605 (HO) ; FIS 119.180 (HO)","np":1,"dp":"09/27* (2250m, béton bitumineux)","c":"0,8 NM SE de BIARRITZ  / 0,8 NM SE from BIARRITZ"},
-  {"i":"LFCA","s":"CAP","n":"CHATELLERAULT TARGE","e":210,"tc":"A/A","r":"CHATELLERAULT","f":"A/A 120.055 (HX)","np":1,"dp":"18/36* (800m, revêtue)"},
+  {"i":"LFCA","s":"CAP","n":"CHATELLERAULT TARGE","e":210,"tc":"A/A","r":"CHATELLERAULT","f":"A/A 120.055 (HX)","np":2,"dp":"18/36* (800m, revêtue) ; 18L/36R (530m, non revêtue)"},
   {"i":"LFCB","s":"CAP","n":"BAGNERES DE LUCHON","e":2028,"tc":"NIL","np":1,"dp":"01/19* (750m, non revêtue)"},
   {"i":"LFCC","s":"CAP","n":"CAHORS LALBENQUE","e":912,"tc":"AFIS","r":"CAHORS Information","f":"AFIS 119.230 (HO)","np":2,"dp":"13/31* (1500m, revêtue) ; 13L/31R (1080m, non revêtue)","c":"12 km S Cahors"},
   {"i":"LFCD","s":"CAP","n":"ANDERNOS LES BAINS","e":65,"tc":"A/A","r":"ANDERNOS","f":"A/A 120.405 (HX)","np":1,"dp":"13/31* (1252m, non revêtue)"},
@@ -4467,7 +4467,7 @@ const FR_AERODROMES = [
   {"i":"LFCI","s":"CAP","n":"ALBI LE SEQUESTRE","e":565,"tc":"AFIS","r":"ALBI Information","f":"AFIS 118.955 (HO)","np":1,"dp":"09/27* (1560m, revêtue)","c":"2,5 km SW ALBI"},
   {"i":"LFCJ","s":"CAP","n":"JONZAC NEULLES","e":118,"tc":"A/A","r":"JONZAC","f":"A/A 118.155 (HX)","np":1,"dp":"14/32* (1376m, revêtue)"},
   {"i":"LFCK","s":"CAP","n":"CASTRES MAZAMET","e":785,"tc":"AFIS","r":"CASTRES Information","f":"AFIS 118.505 (HO) ; A/A 118.505 (HX)","np":1,"dp":"14/32* (1820m, revêtue)","c":"7 km SSE Castres"},
-  {"i":"LFCL","s":"CAP","n":"TOULOUSE LASBORDES","e":460,"tc":"TWR","r":"LASBORDES Tour","f":"ATIS 128.105 (HX) ; TWR 122.700 (HO) ; VDF 122.700 (HO)","np":2,"dp":"15/33* (950m, revêtue) ; 15R/33L (350m, non revêtue)"},
+  {"i":"LFCL","s":"CAP","n":"TOULOUSE LASBORDES","e":460,"tc":"TWR","r":"LASBORDES Tour","f":"ATIS 128.105 (HX) ; TWR 122.705 (HO) ; VDF 122.700 (HO)","np":2,"dp":"15/33* (950m, revêtue) ; 15R/33L (350m, non revêtue)"},
   {"i":"LFCM","s":"CAP","n":"MILLAU LARZAC","e":2606,"tc":"A/A","r":"MILLAU","f":"A/A 120.805 (H24)","np":1,"dp":"14/32* (1700m, revêtue)"},
   {"i":"LFCN","s":"CAP","n":"NOGARO","e":304,"tc":"A/A","r":"NOGARO","f":"A/A 119.505 (H24)","np":2,"dp":"14/32* (999m, revêtue) ; 14R/32L (950m, non revêtue)"},
   {"i":"LFCO","s":"CAP","n":"OLORON HERRERE","e":984,"tc":"A/A","r":"OLORON","f":"A/A 118.780 (H24)","np":2,"dp":"07R/25L (1030m, non revêtue) ; 07L/25R* (1080m, non revêtue)"},
@@ -4593,7 +4593,7 @@ const FR_AERODROMES = [
   {"i":"LFHQ","s":"CAP","n":"SAINT FLOUR COLTINES","e":3218,"tc":"A/A","r":"SAINT FLOUR","f":"A/A 120.055 (H24)","np":1,"dp":"01/19* (1310m, revêtue)"},
   {"i":"LFHR","s":"CAP","n":"BRIOUDE BEAUMONT","e":1487,"tc":"NIL","np":2,"dp":"15R/33L (970m, non revêtue) ; 15L/33R* (870m, non revêtue)"},
   {"i":"LFHS","s":"CAP","n":"BOURG CEYZERIAT","e":857,"tc":"A/A","r":"BOURG","f":"A/A 118.455 (HO)","np":2,"dp":"18/36* (1139m, revêtue) ; 18R/36L (725m, non revêtue)"},
-  {"i":"LFHT","s":"CAP","n":"AMBERT LE POYET","e":1848,"tc":"NIL","np":1,"dp":"02/20* (736m, revêtue)"},
+  {"i":"LFHT","s":"CAP","n":"AMBERT LE POYET","e":1848,"tc":"NIL","np":1,"dp":"01/19* (736m, revêtue)"},
   {"i":"LFHU","s":"RST","n":"L'ALPE D'HUEZ","e":6103,"tc":"A/A","r":"L'ALPE D'HUEZ","f":"A/A 120.605 (HX)","np":1,"dp":"06/24* (448m, revêtue)","c":"(1.5 Km ESE l'Alpe d'Huez) / HUEZ EN OISANS-38"},
   {"i":"LFHV","s":"CAP","n":"VILLEFRANCHE TARARE","e":1076,"tc":"A/A","r":"TARARE","f":"A/A 118.255 (HX)","np":2,"dp":"18/36* (1040m, revêtue) ; 18L/36R (880m, non revêtue)","c":"10 km SW Villefranche sur Saône"},
   {"i":"LFHW","s":"RST","n":"BELLEVILLE VILLIE MORGON","e":705,"tc":"NIL","np":1,"dp":"16/34* (507m, non revêtue)"},
@@ -4637,7 +4637,7 @@ const FR_AERODROMES = [
   {"i":"LFKF","s":"CAP","n":"FIGARI SUD CORSE","e":85,"tc":"TWR","r":"FIGARI Tour","f":"ATIS 118.730 (HX) ; SOL 121.805 (HX) ; TWR 120.300 (HX)","np":1,"dp":"04/22* (2480m, béton bitumineux)","c":"1,6 NM NW FIGARI"},
   {"i":"LFKG","s":"RST","n":"GHISONACCIA ALZITONE","e":177,"tc":"NIL","np":1,"dp":"18/36* (800m, revêtue)"},
   {"i":"LFKH","s":"RST","n":"SAINT JEAN D'AVELANNE","e":964,"tc":"NIL","np":1,"dp":"02/20* (407m, non revêtue)"},
-  {"i":"LFKJ","s":"CAP","n":"AJACCIO NAPOLEON BONAPARTE","e":19,"tc":"TWR","r":"AJACCIO Tour","f":"ATIS 126.930 (H24) ; SOL 121.705 (H24) ; TWR 118.075 (H24) ; APP 121.050 (H24) / 127.780 (H24) ; FIS 119.825 (H24) ; VDF 118.075 (H24) / 121.050 (H24)","np":1,"dp":"02/20* (2300m, béton bitumineux)","c":"5 km Est d'Ajaccio / 5 km East of Ajaccio"},
+  {"i":"LFKJ","s":"CAP","n":"AJACCIO NAPOLEON BONAPARTE","e":19,"tc":"TWR","r":"AJACCIO Tour","f":"ATIS 126.930 (H24) ; SOL 121.705 (H24) ; TWR 118.080 (H24) ; APP 121.050 (H24) / 127.780 (H24) ; FIS 119.825 (H24) ; VDF 118.080 (H24) / 121.050 (H24)","np":1,"dp":"02/20* (2300m, béton bitumineux)","c":"5 km Est d'Ajaccio / 5 km East of Ajaccio"},
   {"i":"LFKK","s":"PRV","n":"MONTMEILLEUR","e":2992,"tc":"NIL","np":1,"dp":"09/27* (560m, non revêtue)"},
   {"i":"LFKL","s":"RST","n":"LYON BRINDAS","e":1040,"tc":"NIL","np":1,"dp":"01/19* (438m, non revêtue)"},
   {"i":"LFKM","s":"RST","n":"SAINT GALMIER","e":1269,"tc":"NIL","np":1,"dp":"16/34* (650m, non revêtue)"},
@@ -4672,7 +4672,7 @@ const FR_AERODROMES = [
   {"i":"LFLY","s":"CAP","n":"LYON BRON","e":659,"tc":"TWR","r":"BRON Tour","f":"ATIS 128.130 (HO) ; SOL 121.705 (HO) ; TWR 118.105 (HO)","np":1,"dp":"16/34* (1820m, revêtue)","c":"10 km E Lyon"},
   {"i":"LFLZ","s":"CAP","n":"FEURS CHAMBEON","e":1095,"tc":"NIL","np":1,"dp":"15/33* (940m, non revêtue)"},
   {"i":"LFMA","s":"CAP","n":"AIX LES MILLES","e":368,"tc":"TWR","r":"AIX Tour","f":"ATIS 136.230 (H24) ; SOL 121.605 (HO) ; TWR 118.755 (HO) ; VDF 118.755 (HO)","np":1,"dp":"14/32* (1604m, revêtue)","c":"6 km WSW Aix en Provence  (13 - Bouches du Rhône)"},
-  {"i":"LFMC","s":"RST","n":"LE LUC LE CANNET","e":265,"tc":"TWR","r":"LE LUC Tour","f":"ATIS 128.650 (HX) ; TWR 123.000 (HX) / 121.850 (HX) ; APP 276.025 (HX) / 141.300 (HX) ; VDF 123.500 (HX) / 121.500 (HX)","np":2,"dp":"09/27 (799m, macadam) ; 13/31* (1399m, macadam)","c":"6 Km E LE LUC (83 - VAR)"},
+  {"i":"LFMC","s":"RST","n":"LE LUC LE CANNET","e":265,"tc":"TWR","r":"LE LUC Tour","f":"ATIS 128.650 (HX) ; TWR 123.000 (HX) / 121.850 (HX) ; APP 276.025 (HX) / 141.300 (HX) ; VDF 124.285 (HX) / 121.500 (HX)","np":2,"dp":"09/27 (799m, macadam) ; 13/31* (1399m, macadam)","c":"6 Km E LE LUC (83 - VAR)"},
   {"i":"LFMD","s":"CAP","n":"CANNES MANDELIEU","e":14,"tc":"TWR","r":"LERINS Tour","f":"ATIS 130.480 (HO) ; SOL 121.805 (HO) ; TWR 120.780 (HO) / 118.630 (HO) ; VDF 118.630 (HO)","np":3,"dp":"17/35* (1540m, revêtue) ; 04/22 (760m, revêtue) ; 17L/35R (550m, non revêtue)","c":"3.2 NM W CANNES"},
   {"i":"LFME","s":"CAP","n":"NIMES COURBESSAC","e":197,"tc":"A/A","r":"COURBESSAC","f":"A/A 118.255 (HX)","np":2,"dp":"18R/36L* (940m, non revêtue) ; 18L/36R (910m, non revêtue)","c":"5 km ENE Nîmes (30 - Gard)"},
   {"i":"LFMF","s":"CAP","n":"FAYENCE","e":738,"tc":"A/A","r":"FAYENCE","f":"A/A 119.055 (HX)","np":3,"dp":"10L/28R* (785m, non revêtue) ; 10R/28L (830m, non revêtue) ; 32 (650m, non revêtue)"},
@@ -4681,8 +4681,8 @@ const FR_AERODROMES = [
   {"i":"LFMI","s":"RST","n":"ISTRES LE TUBE","e":82,"tc":"TWR","r":"ISTRES Tour","f":"SOL 397.050 (HX) / 122.100 (HX) ; TWR 257.800 (HX) / 123.600 (HX) ; APP 142.450 (HX) / 359.550 (HX) ; VDF 123.600 (HX) / 127.925 (HX)","np":1,"dp":"15/33* (3750m, béton)","c":"3.3 Km NNW ISTRES (13 - BOUCHES DU RHONE)"},
   {"i":"LFMK","s":"CAP","n":"CARCASSONNE SALVAZA","e":434,"tc":"TWR","r":"CARCASSONNE Tour","f":"ATIS 120.030 (HX) ; TWR 134.505 (HO) ; VDF 134.505 (HO)","np":2,"dp":"09/27* (2050m, revêtue) ; 09L/27R (792m, gazon)","c":"3 km W CARCASSONNE."},
   {"i":"LFML","s":"CAP","n":"MARSEILLE PROVENCE","e":70,"tc":"TWR","r":"PROVENCE Tour","f":"ATIS 125.355 (H24) ; SOL 121.905 (H24) ; TWR 123.730 (H24) / 133.105 (H24) ; APP 120.205 (H24) / 129.480 (H24) ; FIS 126.260 (H24) / 131.230 (H24) ; VDF 121.500 (H24) / 121.430 (H24)","np":2,"dp":"13R/31L (2370m, béton bitumineux) ; 13L/31R* (3500m, béton bitumineux)","c":"14.6 NM NW de MARSEILLE."},
-  {"i":"LFMN","s":"CAP","n":"NICE COTE D'AZUR","e":12,"tc":"TWR","r":"NICE Tour","f":"ATIS 129.605 (H24) / 136.580 (H24) ; SOL 121.705 (H24) ; TWR 118.705 (H24) / 122.380 (H24) ; APP 125.580 (H24) / 120.160 (H24) ; FIS 122.930 (H24) / 124.430 (H24) ; VDF 118.705 (H24) / 122.380 (H24)","np":2,"dp":"04R/22L* (2963m, béton bitumineux) ; 04L/22R (2628m, béton bitumineux)","c":"3,2 NM SW de NICE / 3,2 NM SW NICE"},
-  {"i":"LFMP","s":"CAP","n":"PERPIGNAN RIVESALTES","e":144,"tc":"TWR","r":"PERPIGNAN Tour","f":"ATIS 127.880 (HO) ; SOL 121.780 (HO) ; TWR 118.300 (HO) ; VDF 118.300 (HO) ; A/A 118.300 (HX)","np":2,"dp":"15/33* (2500m, macadam) ; 13/31 (1085m, macadam)","c":"2 NM NW de PERPIGNAN."},
+  {"i":"LFMN","s":"CAP","n":"NICE COTE D'AZUR","e":12,"tc":"TWR","r":"NICE Tour","f":"ATIS 129.605 (H24) / 136.580 (H24) ; SOL 121.705 (H24) ; TWR 118.705 (H24) / 122.380 (H24) ; APP 125.580 (H24) / 120.160 (H24) ; FIS 122.930 (H24) / 125.580 (H24) / 124.430 (H24) ; VDF 118.705 (H24) / 122.380 (H24)","np":2,"dp":"04R/22L* (2963m, béton bitumineux) ; 04L/22R (2628m, béton bitumineux)","c":"3,2 NM SW de NICE / 3,2 NM SW NICE"},
+  {"i":"LFMP","s":"CAP","n":"PERPIGNAN RIVESALTES","e":144,"tc":"TWR","r":"PERPIGNAN Tour","f":"ATIS 127.880 (HO) ; SOL 121.780 (HO) ; TWR 118.305 (HO) ; VDF 118.305 (HO) ; A/A 118.305 (HX)","np":2,"dp":"15/33* (2500m, macadam) ; 13/31 (1085m, macadam)","c":"2 NM NW de PERPIGNAN."},
   {"i":"LFMQ","s":"CAP","n":"LE CASTELLET","e":1391,"tc":"AFIS","r":"LE CASTELLET Information","f":"AFIS 119.005 (HX)","np":1,"dp":"12/30* (1485m, béton bitumineux)","c":"5 km N Le Castellet"},
   {"i":"LFMR","s":"CAP","n":"BARCELONNETTE SAINT PONS","e":3714,"tc":"NIL","np":1,"dp":"09/27* (800m, revêtue)"},
   {"i":"LFMS","s":"CAP","n":"ALES CEVENNES","e":668,"tc":"A/A","r":"ALES","f":"A/A 130.205 (HX)","np":1,"dp":"01/19* (1400m, revêtue)"},
@@ -4740,7 +4740,7 @@ const FR_AERODROMES = [
   {"i":"LFPA","s":"CAP","n":"PERSAN BEAUMONT","e":149,"tc":"A/A","r":"PERSAN","f":"A/A 119.505 (HX)","np":3,"dp":"05/23 (972m, non revêtue) ; 10L/28R* (830m, revêtue) ; 10R/28L (882m, non revêtue)"},
   {"i":"LFPB","s":"CAP","n":"PARIS LE BOURGET","e":220,"tc":"TWR","r":"LE BOURGET Tour","f":"ATIS 120.005 (HO) ; SOL 121.905 (HO) ; TWR 118.930 (HO) / 118.405 (HO) ; APP 118.805 (HO) ; FIS 123.835 (HO)","np":3,"dp":"07/25* (2991m, béton bitumineux) ; 09/27 (1847m, béton bitumineux) ; 03/21 (2395m, béton bitumineux)","c":"6.5 NM au NNE de PARIS."},
   {"i":"LFPD","s":"CAP","n":"BERNAY SAINT MARTIN","e":555,"tc":"A/A","r":"BERNAY","f":"A/A 119.230 (H24)","np":1,"dp":"10/28* (1200m, non revêtue)"},
-  {"i":"LFPE","s":"CAP","n":"MEAUX ESBLY","e":220,"tc":"TWR","r":"MEAUX Tour","f":"ATIS 126.725 (HO) ; TWR 120.150 (HO) ; A/A 120.150 (HX)","np":4,"dp":"16R/34L (1020m, non revêtue) ; 16L/34R (1020m, non revêtue) ; 07R/25L (1075m, non revêtue) ; 07L/25R* (1145m, non revêtue)"},
+  {"i":"LFPE","s":"CAP","n":"MEAUX ESBLY","e":220,"tc":"TWR","r":"MEAUX Tour","f":"ATIS 126.730 (HO) ; TWR 120.155 (HO) ; A/A 120.155 (HX)","np":4,"dp":"15R/33L (1020m, non revêtue) ; 15L/33R (1020m, non revêtue) ; 06R/24L (1075m, non revêtue) ; 06L/24R* (1145m, non revêtue)"},
   {"i":"LFPF","s":"RST","n":"BEYNES THIVERVAL","e":371,"tc":"A/A","r":"BEYNES","f":"A/A 120.430 (HX)","np":1,"dp":"12/30* (1000m, non revêtue)"},
   {"i":"LFPG","s":"CAP","n":"PARIS CHARLES DE GAULLE","e":392,"tc":"TWR","r":"DE GAULLE Tour","f":"ATIS 127.130 (H24) / 128.230 (H24) ; SOL 121.780 (H24) / 121.980 (H24) ; TWR 118.655 (H24) / 131.605 (H24) ; APP 131.205 (H24) / 136.280 (H24)","np":4,"dp":"09R/27L (4200m, béton bitumineux) ; 08L/26R* (4142m, béton bitumineux) ; 09L/27R* (2700m, béton bitumineux) ; 08R/26L (2700m, béton bitumineux)","c":"13.5 NM de PARIS"},
   {"i":"LFPH","s":"CAP","n":"CHELLES LE PIN","e":208,"tc":"A/A","r":"CHELLES","f":"A/A 123.930 (HX)","np":2,"dp":"04/22* (600m, non revêtue) ; 11/29 (650m, non revêtue)"},
@@ -4754,8 +4754,8 @@ const FR_AERODROMES = [
   {"i":"LFPT","s":"CAP","n":"PONTOISE CORMEILLES EN VEXIN","e":325,"tc":"TWR","r":"PONTOISE Tour","f":"ATIS 124.130 (HO) ; TWR 121.205 (HO) ; VDF 121.205 (HO)","np":2,"dp":"04/22* (1689m, revêtue) ; 12/30 (1548m, revêtue)","c":"7 km NW Pontoise"},
   {"i":"LFPU","s":"CAP","n":"MORET EPISY","e":253,"tc":"A/A","r":"MORET","f":"A/A 120.055 (H24)","np":1,"dp":"06/24* (822m, non revêtue)"},
   {"i":"LFPV","s":"RST","n":"VILLACOUBLAY VELIZY","e":585,"tc":"TWR","r":"VILLA Tour","f":"TWR 128.950 (HX) / 121.750 (HX) ; APP 119.425 (HX) / 123.750 (HX)","np":1,"dp":"09/27* (1957m, enrobé bitumineux)","c":"5 Km SE VERSAILLES - 1.5 Km S VELIZY (78 - YVELYNES)"},
-  {"i":"LFPX","s":"CAP","n":"CHAVENAY VILLEPREUX","e":424,"tc":"TWR","r":"CHAVENAY Tour","f":"ATIS 125.275 (HO) ; SOL 121.900 (HO) ; TWR 129.525 (HO)","np":2,"dp":"05/23* (825m, non revêtue) ; 10/28 (710m, non revêtue)"},
-  {"i":"LFPZ","s":"CAP","n":"SAINT CYR L'ECOLE","e":372,"tc":"TWR","r":"SAINT CYR Tour","f":"ATIS 131.025 (HO) ; SOL 121.950 (HO) ; TWR 118.000 (HO) ; A/A 118.000 (HX)","np":2,"dp":"11L/29R* (890m, non revêtue) ; 11R/29L (865m, non revêtue)"},
+  {"i":"LFPX","s":"CAP","n":"CHAVENAY VILLEPREUX","e":424,"tc":"TWR","r":"CHAVENAY Tour","f":"ATIS 125.280 (HO) ; SOL 121.905 (HO) ; TWR 129.530 (HO)","np":2,"dp":"05/23* (825m, non revêtue) ; 10/28 (710m, non revêtue)"},
+  {"i":"LFPZ","s":"CAP","n":"SAINT CYR L'ECOLE","e":372,"tc":"TWR","r":"SAINT CYR Tour","f":"ATIS 131.030 (HO) ; SOL 121.955 (HO) ; TWR 118.005 (HO) ; A/A 118.005 (HX)","np":2,"dp":"11L/29R* (890m, non revêtue) ; 11R/29L (865m, non revêtue)","c":"4 km WNW Versailles (78 - Yvelines)"},
   {"i":"LFQA","s":"CAP","n":"REIMS PRUNAY","e":313,"tc":"AFIS","r":"PRUNAY Information","f":"AFIS 134.930 (HO) ; A/A 134.930 (HO)","np":2,"dp":"07/25* (1150m, revêtue) ; 07R/25L (1002m, non revêtue)","c":"10 km ESE de Reims"},
   {"i":"LFQB","s":"CAP","n":"TROYES BARBEREY","e":389,"tc":"AFIS","r":"TROYES Information","f":"VDF 123.730 (HO) ; AFIS 123.730 (HO) ; A/A 123.730 (HX)","np":3,"dp":"17/35* (1649m, revêtue) ; 05/23 (734m, non revêtue) ; 17R/35L (900m, non revêtue)","c":"2 km NW Troyes"},
   {"i":"LFQC","s":"CAP","n":"LUNEVILLE CROISMARE","e":790,"tc":"NIL","np":2,"dp":"09/27* (1040m, revêtue) ; 09R/27L (750m, non revêtue)"},
@@ -4819,7 +4819,7 @@ const FR_AERODROMES = [
   {"i":"LFSW","s":"CAP","n":"EPERNAY PLIVOT","e":291,"tc":"A/A","r":"EPERNAY","f":"A/A 120.185 (HX)","np":2,"dp":"10/28 (960m, non revêtue) ; 04/22* (1200m, non revêtue)"},
   {"i":"LFSX","s":"RST","n":"LUXEUIL SAINT SAUVEUR","e":885,"tc":"TWR","r":"LUXEUIL Tour","f":"TWR 122.100 (HX) / 243.000 (HX) ; APP 129.925 (HX) / 298.300 (HX)","np":1,"dp":"11/29* (2433m, béton)","c":"3 Km SW LUXEUIL (70-HAUTE SAONE)"},
   {"i":"LFTA","s":"RST","n":"LA-TRANCHE-SUR-MER","e":9,"tc":"NIL","np":1,"dp":"17/35* (800m, non revêtue)","c":"2.4 km NE La-Tranche-sur-Mer"},
-  {"i":"LFTB","s":"CAP","n":"MARIGNANE BERRE","e":0,"tc":"NIL","np":1,"dp":"13/31* (1000m, )"},
+  {"i":"LFTB","s":"CAP","n":"MARIGNANE BERRE","e":0,"tc":"NIL","np":1,"dp":"13/31* (1000m, hydrocarboné)"},
   {"i":"LFTF","s":"CAP","n":"CUERS PIERREFEU","e":269,"tc":"TWR","r":"CUERS Tour","f":"TWR 119.700 (HO) / 122.700 (HO)","np":1,"dp":"11/29* (1925m, revêtue)"},
   {"i":"LFTH","s":"RST","n":"HYERES LE PALYVESTRE","e":13,"tc":"TWR","r":"HYERES Tour","f":"ATIS 129.650 (HX) ; TWR 257.800 (HX) / 343.325 (HX) ; APP 339.250 (HO) / 378.075 (HO) ; VDF 118.825 (HX) / 126.325 (HX)","np":2,"dp":"05/23* (2121m, béton bitumineux) ; 13/31 (1809m, béton bitumineux)","c":"3 km SE HYERES (83 - VAR) / 3 km SE away from HYERES (83 - VAR)"},
   {"i":"LFTM","s":"RST","n":"SERRES LA BATIE MONTSALEON","e":2328,"tc":"NIL","np":1,"dp":"18/36* (650m, non revêtue)"},
@@ -12653,7 +12653,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-10';
+const APP_VERSION = '12-26-11';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
@@ -13318,7 +13318,7 @@ function playStartAiracIntro() {
     lbl.dataset.airacIntroDone = '1';
     if (btn) btn.classList.add('intro');
     lbl.classList.add('bsl');
-    lbl.innerHTML = '<span>XML AIRAC 11/26</span>';
+    lbl.innerHTML = '<span>XML AIRAC 13/26</span>';
     setTimeout(function () {
       if (btn) btn.classList.remove('intro');
       lbl.classList.remove('bsl');
