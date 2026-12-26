@@ -5102,25 +5102,27 @@ let avionActuel='F-GXCF';
 // Image source : JPEG 2339px de largeur, travail fixe a 1400px
 // Mesures effectuees par scan de pixels sur l'image d'origine
 // Modifier ces valeurs si l'image source est remplacee
+// Calibration RELEVEE sur les graduations imprimees de l'abaque (lignes de
+// grille verticales et horizontales), et non plus estimee : les ecarts
+// allaient jusqu'a 5 px, soit 8 m, ce qui decalait le trace sous les courbes.
 const CAL_DECO = {
   IMG_W: 2339,         // largeur image source en px
-  // Axe Temperature (panel 1) : x pixel pour t=-30 et t=+40
-  T_X_M30: 151.39,     // px pour -30degC = 364 + (-30)*7.087
-  // Formule directe calibree : tpx(t) = round((364 + t*7.087) * 1400/2339)
-  T_COEF_0: 364,       // offset x pour 0degC (px dans image source)
-  T_COEF_DEG: 7.087,   // px par degre
-  // Axe Masse (panel 2) : x pixel pour 750kg et pas de 50kg
-  M_X_750: 712,        // px pour 750 kg
-  M_PX_PER_50KG: 119.4,// px par tranche de 50 kg vers la droite
-  // Axe Vent (panel 3) : x pixel pour 0kt et 20kt
-  W_X_0KT: 746,        // px pour 0 kt (vent face)
-  W_X_20KT: 970,       // px pour 20 kt (vent face)
-  // Axe Y gauche (roulement 0..700m)
-  Y_0M: 770,           // y px pour 0m
-  Y_SPAN_700M: 444,    // span px pour 700m
-  // Axe Y droit (decollage 50ft 0..1000m)
-  Y50_0M: 771,         // y px pour 0m
-  Y50_SPAN_1000M: 638, // span px pour 1000m
+  T_X_M30: 151.39,     // conserve pour compatibilite
+  // Axe Temperature : 8 graduations de -30 a +40 degC mesurees en 88..388 px
+  T_COEF_0: 360.9,     // offset x pour 0degC (px dans image source)
+  T_COEF_DEG: 7.160,   // px par degre
+  // Axe Masse : 9 graduations de 750 a 550 kg mesurees en 427..708 px
+  M_X_750: 713.4,      // px pour 750 kg
+  M_PX_PER_50KG: 117.3,// px par tranche de 50 kg vers la droite
+  // Axe Vent : 0 kt et 20 kt sur les bords du cadre
+  W_X_0KT: 746,
+  W_X_20KT: 971,
+  // Axe Y gauche (roulement 0..700m) : 100 m = 63,07 px
+  Y_0M: 766,
+  Y_SPAN_700M: 440.5,
+  // Axe Y droit (decollage 50ft 0..1000m) : 100 m = 63,0 px
+  Y50_0M: 766,
+  Y50_SPAN_1000M: 630,
   // Positions fixes des bords de panneaux (px dans image 1400px)
   X_BORDER_VENT_R: 970,// bord droit panel vent (P4)
   X_BORDER_D50_L: 1208,// bord gauche panel obstacle 50ft (P5)
@@ -5136,14 +5138,16 @@ const CAL_ATT = {
   G1_Y_IN:  1138, G1_Y_TOP: 605,  // panel temperature
   G2_Y_IN:  1134, G2_Y_TOP: 605,  // panel masse
   G3_Y_IN:  1134, G3_Y_TOP: 540,  // panel vent
-  // Axe Temperature : x pour -30degC et +40degC
-  T_X_M30: 128,  T_X_P40: 481,
+  // Axe Temperature : x pour -30degC et +40degC (bords de cadre mesures)
+  T_X_M30: 126,  T_X_P40: 479,
   // Axe Masse : x pour 750kg et 550kg
-  M_X_750: 537,  M_X_550: 858,
+  M_X_750: 536,  M_X_550: 858,
   // Axe Vent : x pour 0kt et 20kt
-  V_X_0KT: 911,  V_X_20KT: 1268,
-  // Axe Y resultat (0..1000m)
-  R_Y_0M: 1134,  R_Y_1000M: 539,
+  V_X_0KT: 907,  V_X_20KT: 1267,
+  // Axe Y resultat (0..1000m) : releve sur la grille horizontale du panneau
+  // obstacle, 100 m = 59,9 px. L'ancienne valeur R_Y_0M=1134 decalait le trace
+  // de 5 px, soit 8 m, sous les courbes imprimees.
+  R_Y_0M: 1139,  R_Y_1000M: 540,
   // Positions des axes de lecture finale
   X_50FT: 1407,  X_0FT: 1568,
 };
@@ -6225,12 +6229,20 @@ function x0_a(cw)     { return Math.round(CA.x_0ft*cw/IMG_W_ATT); }
 // Calibrees depuis exemple: 1000ft/20degC/650kg/0kt -> base ~ 355m
 // (380m avec 10kt face, facteur vent ~0.935 -> 380/0.935~406... ajustons)
 // Approche: bR_att(t,a) donne distance ref pour masse=ref(700kg), vent=0, piste dure
+// Distance d'atterrissage 50 ft, panneau 1 du nomogramme : masse de reference
+// 750 kg, vent nul, piste dure seche. Valeurs NUMERISEES sur les courbes
+// imprimees de l'abaque (suivi de pixels, ajustement quadratique, residu
+// < 1,6 m). La table precedente etait ajustee sur le seul exemple du manuel
+// et s'ecartait du nomogramme jusqu'a 11 % des qu'on s'en eloignait.
+// La ligne MSL est reconstruite a partir de la ligne 2000 ft (rapport 1,108
+// mesure, constant a 0,2 % pres) : le texte « MSL / ISA » du graphe traverse
+// cette courbe et empeche son suivi direct au-dela de +19 degC.
 const AC_ATT = [
-  {a:0,    T:[-30,-20,-10,0,10,20,30,40], D:[360,387,415,446,483,522,566,614]},
-  {a:2000, T:[-30,-20,-10,0,10,20,30,40], D:[406,437,470,507,548,594,644,697]},
-  {a:4000, T:[-30,-20,-10,0,10,20,30,40], D:[459,494,533,576,622,675,730,793]},
-  {a:6000, T:[-30,-20,-10,0,10,20,30,40], D:[520,561,605,653,706,766,830,900]},
-  {a:8000, T:[-30,-20,-10,0,10,20,30,40], D:[590,636,688,742,802,871,944,1024]},
+  {a:0,    T:[-30,-20,-10,0,10,20,30,40], D:[406,426,446,467,487,507,528,550]},
+  {a:2000, T:[-30,-20,-10,0,10,20,30,40], D:[450,472,494,517,540,562,585,609]},
+  {a:4000, T:[-30,-20,-10,0,10,20,30,40], D:[499,523,548,573,598,624,649,675]},
+  {a:6000, T:[-30,-20,-10,0,10,20,30,40], D:[554,581,608,636,664,692,720,749]},
+  {a:8000, T:[-30,-20,-10,0,10,20,30,40], D:[616,646,677,708,739,770,802,833]},
 ];function bR_att(t,a){
   if(a<=AC_ATT[0].a){const c=AC_ATT[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   if(a>=AC_ATT[AC_ATT.length-1].a){const c=AC_ATT[AC_ATT.length-1];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
@@ -6244,21 +6256,40 @@ const AC_ATT = [
   }
 }
 
-// Facteur masse atterrissage (interpole depuis tableau: 750->1.0, 600->0.72)
-function mF_att(m){ return L([[550,0.591],[600,0.72],[650,0.83],[700,0.935],[750,1.0]],m); }
+// Facteur masse atterrissage, MESURE sur le panneau 2 du nomogramme (rapport
+// sortie/entree releve sur 7 a 8 courbes, dispersion <= 0,013).
+// L'abaque ne fait varier la distance que de 12 % entre 750 et 550 kg, la ou
+// l'ancienne table la faisait varier de 41 %. C'est coherent avec la table de
+// vitesses du manuel : 65 kt a 50 ft QUELLE QUE SOIT la masse — seul le
+// roulement change. L'ancienne table sous-estimait la distance a basse masse.
+function mF_att(m){ return L([[550,0.881],[575,0.895],[600,0.911],[625,0.926],
+                              [650,0.942],[675,0.958],[700,0.973],[725,0.987],[750,1.0]],m); }
 
-// Facteur vent atterrissage (identique decollage)
+// Facteur vent atterrissage (identique au decollage : les deux abaques
+// partagent le meme panneau vent, verifie par mesure).
+// Vent de face MESURE sur le nomogramme (5 courbes, dispersion <= 0,002).
+// L'ancienne table etait trop prudente : 0,82 a 10 kt au lieu de 0,775.
+// Vent arriere INCHANGE : les courbes en pointilles de l'abaque sont trop
+// fines pour etre relevees au pixel — valeurs d'origine conservees, a
+// verifier sur le manuel papier.
 function wF_att(k,d){
-  if(d==="face") return L([[0,1.0],[2,.96],[4,.92],[6,.88],[8,.85],[10,.82],[12,.79],[14,.76],[16,.73],[18,.71],[20,.68]],k);
+  if(d==="face") return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
   return L([[0,1.0],[2,1.08],[4,1.17],[6,1.27],[8,1.38],[10,1.50],[12,1.63],[14,1.77],[16,1.92],[18,2.08],[20,2.25]],k);
 }
 
 // Correction piste atterrissage
+// Corrections de piste a l'atterrissage. Le champ « s » dit sur QUOI porte le
+// coefficient, conformement aux notes du manuel :
+//   « Pour un atterrissage sur une piste seche en herbe augmenter LA DISTANCE
+//     de 15 % » -> s:'tot', et non le seul roulement comme auparavant.
+// Le manuel ne chiffre ni l'herbe humide, ni la glace, ni la neige, ni la
+// slush (« ajouter les valeurs appropriees ») : les deux dernieres lignes
+// sont des ESTIMATIONS de l'application.
 const PS_ATT = {
-  dur_sec:   {l:"Piste dure seche",   r:1.00},
-  herbe_sec: {l:"Herbe seche",        r:1.15},
-  humide:    {l:"Forte humidite",      r:1.15},
-  contaminee:{l:"Piste contaminee",   r:1.30},
+  dur_sec:   {l:"Piste dure seche",   r:1.00, s:'tot'},
+  herbe_sec: {l:"Herbe seche",        r:1.15, s:'tot'},
+  humide:    {l:"Forte humidite",      r:1.15, s:'tot', est:true},
+  contaminee:{l:"Piste contaminee",   r:1.30, s:'tot', est:true},
 };
 
 let WD_ATT="face", PT_ATT="dur_sec", MARGE_ATT=30;
@@ -6322,12 +6353,23 @@ function computeAtt(){
   // Distance de base (piste dure sèche) puis corrections masse/vent
   const base = bR_att(t,a);
   const d50_base  = Math.round(base * mf * wf / 5) * 5;  // distance 50ft sur piste dure sèche
-  const roul_base = Math.round(d50_base * 0.461 / 5) * 5;  // roulement de base ~ 46.1% de la dist 50ft
+  // Rapport roulement / distance 50 ft : 0,444, MESURE sur les 11 droites du
+  // panneau obstacle (0,436 a 0,446, ecart a la corde < 1,3 m). L'ancienne
+  // valeur 0,461 venait de la legende de l'exemple du manuel (175/380), dont
+  // la ligne est interpolee ENTRE deux droites imprimees — ce que le cartouche
+  // « Ne pas utiliser de valeurs intermediaires » interdit. C'est ce decalage
+  // de pente qui faisait couper la famille au trace rouge.
+  const roul_base = Math.round(d50_base * 0.444 / 5) * 5;
   const descente  = d50_base - roul_base;  // partie descente (50ft → toucher des roues)
   
-  // Coefficient piste appliqué UNIQUEMENT sur le roulement
+  // Le manuel majore LA DISTANCE d'atterrissage, et non le seul roulement :
+  // le coefficient porte donc sur les deux lectures. L'ancienne version ne
+  // majorait que le roulement, soit +6,7 % sur le total la ou le manuel
+  // demande +15 % en herbe seche.
   const roul = Math.round(roul_base * cf / 5) * 5;
-  const d50  = descente + roul;  // distance totale = descente + roulement corrigé
+  const d50  = (PS_ATT[PT_ATT].s === 'tot')
+             ? Math.round(d50_base * cf / 5) * 5
+             : descente + roul;
 
   document.getElementById("att-res50").textContent   = d50;
   document.getElementById("att-resRoul").textContent = roul;
@@ -6361,48 +6403,99 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   ctx.drawImage(CHART_ATT,0,0);
 
   const RED="#dc1e1e"; const r=Math.round(CW/100);
-  ctx.strokeStyle=RED; ctx.lineWidth=Math.round(CW/350);
+  const trait = Math.round(CW/350);
+  const fs = Math.round(CW/65);
 
-  const y_in_g1=Math.round(CA.g1_y_in*CW/IMG_W_ATT);
-  const y_in_g2=Math.round(CA.g2_y_in*CW/IMG_W_ATT);
-  const y_in_g3=Math.round(CA.g3_y_in*CW/IMG_W_ATT);
-  const y_top_g1=Math.round(CA.g1_y_top*CW/IMG_W_ATT);
-  const y_top_g2=Math.round(CA.g2_y_top*CW/IMG_W_ATT);
-  const y_top_g3=Math.round(CA.g3_y_top*CW/IMG_W_ATT);
+  // ── Lecture du nomogramme, panneau par panneau ──────────────────────────
+  // Le trace suit la construction du manuel : on monte jusqu'a la courbe
+  // d'altitude, on transfere horizontalement, puis on SUIT la famille de
+  // courbes de chaque panneau jusqu'a l'abscisse choisie. Les panneaux masse
+  // et vent etant multiplicatifs (verifie sur l'abaque), la courbe qui passe
+  // par le point d'entree se calcule directement.
+  const base   = bR_att(t,a);                 // sortie panneau 1 (750 kg, vent nul)
+  const apresM = base * mF_att(m);            // sortie panneau 2
+  const apresV = apresM * wF_att(w,wd);       // sortie panneau 3 = lecture a 50 ft
+  const roulNomo = apresV * 0.444;            // lecture a 0 ft, pente de la famille
 
-  // 3 lignes verticales
-  [[tpx_a(t,CW),y_in_g1,y_top_g1],
-   [mpx_a(m,CW),y_in_g2,y_top_g2],
-   [wfpx_a(w,CW),y_in_g3,y_top_g3]].forEach(([x,yb,yt])=>{
-    ctx.beginPath(); ctx.moveTo(x,yb); ctx.lineTo(x,yt); ctx.stroke();
+  const y_in = Math.round(CA.g1_y_in*CW/IMG_W_ATT);   // bas des graphiques
+  const xT   = tpx_a(t,CW);
+  const xM   = mpx_a(m,CW);
+  const xW   = wfpx_a(w,CW);
+  const x750 = mpx_a(750,CW);
+  const x0kt = wfpx_a(0,CW);
+  const x50  = x50_a(CW);
+  const x0ft = x0_a(CW);
+
+  // ── Reperes d'abscisse : fins et pointilles, ils ne font pas partie de la
+  //    construction mais indiquent la valeur entree dans chaque panneau ──
+  ctx.save();
+  ctx.setLineDash([Math.round(CW/180), Math.round(CW/180)]);
+  ctx.strokeStyle="rgba(220,30,30,.55)"; ctx.lineWidth=Math.max(1,trait-2);
+  [[xT, rpy_a(base,CW)], [xM, rpy_a(apresM,CW)], [xW, rpy_a(apresV,CW)]].forEach(([x,y])=>{
+    ctx.beginPath(); ctx.moveTo(x,y_in); ctx.lineTo(x,y); ctx.stroke();
   });
+  ctx.restore();
 
-  // Labels
-  const fs=Math.round(CW/65);
-  ctx.fillStyle=RED; ctx.font=`bold ${fs}px Arial`;
-  ctx.fillText(`${t}°C`,  tpx_a(t,CW)+4,  y_top_g1+fs+2);
-  ctx.fillText(`${m}kg`,  mpx_a(m,CW)+4,  y_top_g2+fs+2);
-  ctx.fillText(`${w}kt`,  wfpx_a(w,CW)+4, y_top_g3+fs+2);
+  // ── Le chemin de lecture, d'un seul trait ───────────────────────────────
+  ctx.strokeStyle=RED; ctx.lineWidth=trait;
+  ctx.lineJoin="round"; ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(xT, rpy_a(base,CW));                 // sur la courbe d'altitude
+  ctx.lineTo(x750, rpy_a(base,CW));               // transfert vers le panneau masse
+  for(let mm=750; mm>=m; mm-=5){                  // on suit la famille de courbes
+    ctx.lineTo(mpx_a(mm,CW), rpy_a(base*mF_att(mm),CW));
+  }
+  ctx.lineTo(xM, rpy_a(apresM,CW));
+  ctx.lineTo(x0kt, rpy_a(apresM,CW));             // transfert vers le panneau vent
+  for(let kk=0; kk<=w; kk+=0.5){
+    ctx.lineTo(wfpx_a(kk,CW), rpy_a(apresM*wF_att(kk,wd),CW));
+  }
+  ctx.lineTo(xW, rpy_a(apresV,CW));
+  ctx.lineTo(x50, rpy_a(apresV,CW));              // transfert vers le panneau obstacle
+  ctx.lineTo(x0ft, rpy_a(roulNomo,CW));           // parallele a la famille imprimee
+  ctx.stroke();
 
-  // P_vent -> P4 horizontal -> P5 oblique
-  const y_d50  = rpy_a(d50,CW);
-  const y_roul = rpy_a(roul,CW);
-  const pt3x   = wfpx_a(w,CW);
-  const pt4x   = x50_a(CW);
-  const pt5x   = x0_a(CW);
+  // ── Etiquettes, avec un halo blanc pour rester lisibles par-dessus les
+  //    graduations imprimees ──────────────────────────────────────────────
+  const texte = (txt, x, y, align, taille) => {
+    ctx.font = `bold ${taille||fs}px Arial`;
+    ctx.textAlign = align || "left";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(255,255,255,.92)";
+    ctx.lineWidth = Math.max(3, Math.round(CW/260));
+    ctx.strokeText(txt, x, y);
+    ctx.fillStyle = RED;
+    ctx.fillText(txt, x, y);
+  };
 
-  ctx.beginPath(); ctx.moveTo(pt3x,y_d50); ctx.lineTo(pt4x,y_d50); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(pt4x,y_d50); ctx.lineTo(pt5x,y_roul); ctx.stroke();
+  // Valeurs entrees, posees juste au-dessus de l'axe, a l'interieur du cadre
+  texte(`${t} °C`,  xT, y_in-6, "center");
+  texte(`${m} kg`,  xM, y_in-6, "center");
+  texte(`${w} kt`,  xW, y_in-6, "center");
 
-  [[pt4x,y_d50,`${d50}m`],[pt5x,y_roul,`${roul}m`]].forEach(([px,py,lbl])=>{
+  // Lectures sur les deux axes du panneau obstacle
+  const cf = PS_ATT[PT_ATT].r;
+  const y50n = rpy_a(apresV,CW), y0n = rpy_a(roulNomo,CW);
+  [[x50,y50n],[x0ft,y0n]].forEach(([px,py])=>{
     ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2);
     ctx.fillStyle=RED; ctx.fill();
     ctx.strokeStyle="white"; ctx.lineWidth=2; ctx.stroke();
-    ctx.fillStyle=RED; ctx.font=`bold ${fs}px Arial`;
-    ctx.fillText(lbl, px+r+3, py-3);
   });
-}
+  // a gauche des pastilles : la colonne de droite porte deja les graduations
+  texte(Math.round(apresV/5)*5 + " m",    x50 - r - 6, y50n - r, "right");
+  texte(Math.round(roulNomo/5)*5 + " m",  x0ft - r - 6, y0n + fs, "right");
 
+  // ── Correction de piste : c'est une NOTE du manuel, pas une lecture de
+  //    l'abaque. Le trace reste celui du nomogramme (piste dure seche) et la
+  //    majoration s'affiche a part. ──
+  if(cf !== 1){
+    const pt = PS_ATT[PT_ATT];
+    texte(`${pt.l}${pt.est ? ' (estimation)' : ''} : × ${cf.toFixed(2)}`,
+          x50 - r - 6, y50n - r - fs*1.15, "right", Math.round(fs*0.8));
+    texte(`→ ${d50} m / ${roul} m`,
+          x50 - r - 6, y50n - r - fs*0.2, "right", Math.round(fs*0.8));
+  }
+}
 CHART_ATT.onload = () => computeAtt();
 
 // ===== MODE MANUEL DECOLLAGE =====
@@ -7028,7 +7121,7 @@ function drawAttManual() {
     // P5 (roulement) sur x_0ft
     const d_roul = MA.p5_y !== null
       ? Math.max(0, Math.round((CA.rpy_0 - MA.p5_y/sc) / (CA.rpy_0-CA.rpy_1000) * 1000))
-      : Math.round(d_att * 0.461);
+      : Math.round(d_att * 0.444);   // pente de la famille imprimee, cf. computeAtt
     const pt5y = MA.p5_y !== null ? MA.p5_y : rpy_a(d_roul, CW);
 
     ctx.strokeStyle = act==='y_p5'?'#f6c90e':RED;
@@ -10347,18 +10440,31 @@ window.onload = function() { setTimeout(function() { window.print(); }, 800); };
 // ===== PERFORMANCE =====
 
 
+// Roulement au decollage, panneau 1 du nomogramme : masse de reference 750 kg,
+// vent nul, piste dure seche. Valeurs NUMERISEES sur les courbes imprimees
+// (suivi de pixels, residu < 2,6 m). L'ancienne table etait ajustee sur le
+// seul exemple du manuel et sous-estimait le roulement jusqu'a 30 % a basse
+// masse et par temps froid.
+// La ligne 6000 ft est reconstruite en moyenne geometrique des lignes 4000 et
+// 8000 ft (le texte du graphe empeche son suivi direct) : la valeur obtenue a
+// -30 degC, 292 m, reproduit la mesure directe de 291 m.
 const AC=[
-  {a:0,    T:[-30,-20,-10,0,10,20,30,40],D:[119,135,153,171,193,216,243,271]},
-  {a:2000, T:[-30,-20,-10,0,10,20,30,40],D:[144,163,184,206,231,259,290,325]},
-  {a:4000, T:[-30,-20,-10,0,10,20,30,40],D:[175,198,223,250,280,314,352,394]},
-  {a:6000, T:[-30,-20,-10,0,10,20,30,40],D:[213,240,270,304,340,382,427,478]},
-  {a:8000, T:[-30,-20,-10,0,10,20,30,40],D:[259,291,329,369,414,464,519,582]},
+  {a:0,    T:[-30,-20,-10,0,10,20,30,40],D:[193,206,220,234,248,262,277,293]},
+  {a:2000, T:[-30,-20,-10,0,10,20,30,40],D:[221,236,251,267,284,300,318,336]},
+  {a:4000, T:[-30,-20,-10,0,10,20,30,40],D:[253,271,289,307,326,345,365,385]},
+  {a:6000, T:[-30,-20,-10,0,10,20,30,40],D:[292,312,333,354,375,398,421,444]},
+  {a:8000, T:[-30,-20,-10,0,10,20,30,40],D:[336,359,383,407,432,458,485,513]},
 ];
+// Corrections de piste au decollage. Le champ « s » dit sur QUOI porte le
+// coefficient, conformement aux notes du manuel :
+//   « augmenter LA DISTANCE DE ROULEMENT de 25 % / de 40 % »  -> s:'roul'
+//   « par forte humidite LES DISTANCES de decollage peuvent augmenter de
+//     10 % » -> s:'tot', alors que l'application ne majorait que le roulement.
 const PS={
-  dur_sec:  {l:"Piste dure seche",  r:1.00, n:"Reference"},
-  herbe_sec:{l:"Herbe seche",       r:1.25, n:"+25% roulement"},
-  molle:    {l:"Piste molle",        r:1.40, n:"+40% roulement"},
-  humide:   {l:"Forte humidite",     r:1.10, n:"+10% distances"},
+  dur_sec:  {l:"Piste dure seche",  r:1.00, n:"Reference",       s:'roul'},
+  herbe_sec:{l:"Herbe seche",       r:1.25, n:"+25% roulement",  s:'roul'},
+  molle:    {l:"Piste molle",        r:1.40, n:"+40% roulement",  s:'roul'},
+  humide:   {l:"Forte humidite",     r:1.10, n:"+10% distances",  s:'tot'},
 };
 function L(pts,x){
   if(x<=pts[0][0])return pts[0][1];
@@ -10370,12 +10476,25 @@ function bR(t,a){
   if(a>=AC[AC.length-1].a){const c=AC[AC.length-1];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   for(let i=0;i<AC.length-1;i++){if(a>=AC[i].a&&a<=AC[i+1].a){const tt=(a-AC[i].a)/(AC[i+1].a-AC[i].a);const d1=L(AC[i].T.map((x,j)=>[x,AC[i].D[j]]),t);const d2=L(AC[i+1].T.map((x,j)=>[x,AC[i+1].D[j]]),t);return d1+tt*(d2-d1);}}
 }
-function mF(m){return L([[550,.52],[575,.57],[600,.63],[625,.70],[650,.77],[675,.85],[700,.93],[725,.96],[750,1.0]],m);}
+// Facteur masse decollage, MESURE sur le panneau 2 du nomogramme (8 courbes,
+// dispersion <= 0,010). La valeur a 550 kg est extrapolee d'un pas : le suivi
+// s'arrete juste avant le bord droit du panneau.
+function mF(m){return L([[550,.625],[575,.672],[600,.719],[625,.765],[650,.814],[675,.864],[700,.909],[725,.957],[750,1.0]],m);}
+// Vent de face MESURE sur le nomogramme. Les panneaux vent du decollage et de
+// l'atterrissage sont identiques : 0,888 / 0,775 / 0,686 / 0,623 a 5, 10, 15 et
+// 20 kt sur les deux abaques. Vent arriere INCHANGE (courbes en pointilles non
+// relevables au pixel) — a verifier sur le manuel papier.
 function wF(k,d){
-  if(d==="face")return L([[0,1.0],[2,.96],[4,.92],[6,.88],[8,.85],[10,.82],[12,.79],[14,.76],[16,.73],[18,.71],[20,.68]],k);
+  if(d==="face")return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
   return L([[0,1.0],[2,1.08],[4,1.17],[6,1.27],[8,1.38],[10,1.50],[12,1.63],[14,1.77],[16,1.92],[18,2.08],[20,2.25]],k);
 }
-function r50(r){return L([[80,155],[100,190],[120,225],[150,283],[180,340],[200,378],[240,450],[280,528],[320,608],[370,700],[420,795],[470,893]],r);}
+// Panneau obstacle du decollage : distance a 50 ft en fonction du roulement.
+// MESURE sur les 14 droites imprimees, qui donnent un rapport constant de
+// 1,795 (1,785 a 1,798). L'ancienne table suivait la legende de l'exemple du
+// manuel (450/240 = 1,875), dont la ligne est interpolee ENTRE deux droites —
+// ce que le cartouche « Do not use intermediate values » interdit.
+const R50_RATIO = 1.795;
+function r50(r){ return r * R50_RATIO; }
 function ISA(a){return 15-(a/1000)*1.98;}
 
 // --- CALIBRATION PIXEL DEFINITIVE (mesuree par scan de pixels) ---
@@ -10432,46 +10551,80 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
   const RED = "rgba(210,30,30,0.93)";
   const WHITE = "rgba(255,255,255,0.9)";
 
+  // ── Le trace suit la construction du manuel ─────────────────────────────
+  // On monte jusqu'a la courbe d'altitude, on transfere horizontalement, puis
+  // on SUIT la famille de courbes de chaque panneau jusqu'a l'abscisse
+  // choisie. Les panneaux masse et vent sont multiplicatifs (verifie sur
+  // l'abaque), la courbe passant par le point d'entree se calcule donc
+  // directement. Auparavant, trois barres verticales pleine hauteur
+  // marquaient seulement les abscisses, sans montrer le chemin de lecture.
+  const y_axe   = 766;                 // bas des cadres, mesure
+  const x750    = mpx(750, CW);
+  const x0kt    = wfpx(0, CW);
+  const x0ft    = 1076;                // bord gauche du panneau obstacle
+  const x50ft   = 1209;                // bord droit (50 ft)
+
   ctx.save();
-  ctx.strokeStyle=RED; ctx.lineWidth=lw; ctx.lineJoin="round";
 
-  const y_top_g1 = 378; // haut graphique Tdeg (clique)
-  const y_top_g2 = 379; // haut graphique Masse (clique)
-  const y_top_g3 = 327; // haut graphique Vent (clique precisement)
-  const y_top = y_top_g3; // fallback
-  // Ligne verticale P1 : temperature selectionnee
-  ctx.beginPath(); ctx.moveTo(pt1x, y_in_p1); ctx.lineTo(pt1x, y_top_g1); ctx.stroke();
-  // Ligne verticale P2 : masse au decollage
-  ctx.beginPath(); ctx.moveTo(pt2x, y_in_p1); ctx.lineTo(pt2x, y_top_g2); ctx.stroke();
-  // Ligne verticale P3 : vent
-  ctx.beginPath(); ctx.moveTo(pt3x, y_in_p1); ctx.lineTo(pt3x, y_top_g3); ctx.stroke();
-  // P4->P4bis : segment horizontal (meme Y, de bord vent vers 0ft obstacle)
-  ctx.beginPath(); ctx.moveTo(pt4x, pt4y); ctx.lineTo(pt4bx, pt4by); ctx.stroke();
-  // P4bis->P5 : segment oblique (0ft -> 50ft, lecture distance decollage)
-  ctx.beginPath(); ctx.moveTo(pt4bx, pt4by); ctx.lineTo(pt5x, pt5y); ctx.stroke();
+  // Reperes d'abscisse : fins et pointilles, ils ne font pas partie de la
+  // construction mais rappellent la valeur entree dans chaque panneau.
+  ctx.setLineDash([5,5]);
+  ctx.strokeStyle="rgba(210,30,30,.55)"; ctx.lineWidth=Math.max(1,lw-1.5);
+  [[pt1x, rpy(idx1,CW)], [pt2x, rpy(idx2,CW)], [pt3x, rpy(idx3,CW)]].forEach(([x,y])=>{
+    ctx.beginPath(); ctx.moveTo(x,y_axe); ctx.lineTo(x,y); ctx.stroke();
+  });
+  ctx.setLineDash([]);
 
-  // 3 points rouges: P4, P4bis, P5
-  [[pt4x,pt4y],[pt4bx,pt4by],[pt5x,pt5y]].forEach(([px,py])=>{
+  // Le chemin de lecture, d'un seul trait
+  ctx.strokeStyle=RED; ctx.lineWidth=lw; ctx.lineJoin="round"; ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(pt1x, rpy(idx1,CW));                 // sur la courbe d'altitude
+  ctx.lineTo(x750, rpy(idx1,CW));                 // transfert vers le panneau masse
+  for(let mm=750; mm>=m; mm-=5){                  // on suit la famille de courbes
+    ctx.lineTo(mpx(mm,CW), rpy(idx1*mF(mm),CW));
+  }
+  ctx.lineTo(pt2x, rpy(idx2,CW));
+  ctx.lineTo(x0kt, rpy(idx2,CW));                 // transfert vers le panneau vent
+  for(let kk=0; kk<=w; kk+=0.5){
+    ctx.lineTo(wfpx(kk,CW), rpy(idx2*wF(kk,wd),CW));
+  }
+  ctx.lineTo(pt3x, rpy(idx3,CW));
+  ctx.lineTo(x0ft, rpy(idx3,CW));                 // transfert vers le panneau obstacle
+  ctx.lineTo(x50ft, d5py(d50,CW));                // parallele a la famille imprimee
+  ctx.stroke();
+
+  // Pastilles sur les deux lectures : roulement a 0 ft, distance a 50 ft
+  [[x0ft, rpy(idx3,CW)], [x50ft, d5py(d50,CW)]].forEach(([px,py])=>{
     ctx.beginPath(); ctx.arc(px,py,r,0,2*Math.PI);
     ctx.fillStyle=RED; ctx.fill();
     ctx.strokeStyle=WHITE; ctx.lineWidth=Math.max(2,lw); ctx.stroke();
   });
 
-  // Labels
+  // ── Etiquettes, halo blanc pour rester lisibles sur les graduations ─────
   const fs=Math.max(10, Math.round(CW/90));
-  ctx.font=`bold ${fs}px Arial`;
-  ctx.lineWidth=3;
-  function lbl(s,x,y,dx,dy){
-    ctx.strokeStyle="rgba(255,255,255,0.85)"; ctx.strokeText(s,x+dx,y+dy);
-    ctx.fillStyle="rgba(200,20,20,0.95)";     ctx.fillText(s,x+dx,y+dy);
+  const texte=(txt,x,y,align,taille)=>{
+    ctx.font=`bold ${taille||fs}px Arial`;
+    ctx.textAlign=align||"left"; ctx.lineJoin="round";
+    ctx.strokeStyle="rgba(255,255,255,.92)"; ctx.lineWidth=4;
+    ctx.strokeText(txt,x,y);
+    ctx.fillStyle="rgba(200,20,20,.95)"; ctx.fillText(txt,x,y);
+  };
+  texte(`${t} °C`, pt1x, y_axe-6, "center");
+  texte(`${m} kg`, pt2x, y_axe-6, "center");
+  texte(`${w} kt${wd==="arr"?" arr.":""}`, pt3x, y_axe-6, "center");
+  texte(`${Math.round(idx3/5)*5} m`, x0ft-r-5, rpy(idx3,CW)+fs, "right");
+  texte(`${Math.round(d50/5)*5} m`,  x50ft+r+5, d5py(d50,CW)-r, "left");
+
+  // Correction de piste : c'est une NOTE du manuel, pas une lecture de
+  // l'abaque. Le trace reste celui du nomogramme (piste dure seche).
+  const cfD = PS[PT].r;
+  if(cfD !== 1){
+    const roulC = Math.round(idx3*cfD/5)*5;
+    const d50C  = (PS[PT].s === 'tot') ? Math.round(d50*cfD/5)*5
+                                       : Math.round((d50 - idx3 + idx3*cfD)/5)*5;
+    texte(`${PS[PT].l} : × ${cfD.toFixed(2)}`, x50ft+r+5, d5py(d50,CW)-r-fs*2.3, "left", Math.round(fs*0.85));
+    texte(`→ ${d50C} m / ${roulC} m`,          x50ft+r+5, d5py(d50,CW)-r-fs*1.2, "left", Math.round(fs*0.85));
   }
-  // Labels pour les lignes verticales (en haut de chaque ligne)
-  lbl(`${t}°C`,   pt1x, y_top_g1, 4, 4);
-  lbl(`${m}kg`,   pt2x, y_top_g2, 4, 4);
-  lbl(`${w}kt ${wd==="arr"?'?arr':'?face'}`, pt3x, y_top_g3, 4, 4);
-  // Labels P4 et P5
-  lbl(`${Math.round(idx3)}m<-`, pt4x, pt4y, -fs*5.5, -r-4);
-  lbl(`->${Math.round(d50)}m`,  pt5x, pt5y,  r+3,   -r-4);
 
   ctx.restore();
   last={t,a,m,w,wd,idx1,idx2,idx3,d50};
@@ -10864,7 +11017,11 @@ function compute(){
   const d50_dry   = Math.round(r50(idx3)/5)*5;             // dist. 50ft piste dure sèche
   const roul      = Math.round(roul_base * cf / 5) * 5;    // roulement corrigé piste
   const descente  = d50_dry - Math.round(roul_base/5)*5;   // phase aérienne (invariante)
-  const d50       = roul + descente;                        // dist. 50ft corrigée
+  // Herbe et piste molle n'allongent que le roulement (note du manuel) ; la
+  // forte humidite majore LES DISTANCES, donc les deux lectures.
+  const d50       = (PS[PT].s === 'tot')
+                  ? Math.round(d50_dry * cf / 5) * 5
+                  : roul + descente;
   const isa =Math.round(t-ISA(a));
 
   document.getElementById("resRoul").textContent=roul;
@@ -12331,7 +12488,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '10-26-13';
+const APP_VERSION = '12-26-03';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
