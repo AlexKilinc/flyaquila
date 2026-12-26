@@ -6272,9 +6272,19 @@ function mF_att(m){ return L([[550,0.881],[575,0.895],[600,0.911],[625,0.926],
 // Vent arriere INCHANGE : les courbes en pointilles de l'abaque sont trop
 // fines pour etre relevees au pixel — valeurs d'origine conservees, a
 // verifier sur le manuel papier.
+// Vent ARRIERE, desormais MESURE. Les traits de l'abaque sont pointilles mais
+// DROITS (residu < 2,4 px sur 80 a 140 points, courbure negligeable), ce qui
+// rend la majoration LINEAIRE en vitesse : f = 1 + 0,0358 x kt. Les neuf
+// droites exploitables des deux abaques donnent 0,0358 +/- 0,0008 par noeud,
+// et les deux panneaux concordent (1,358 et 1,356 a 10 kt) comme ils le
+// faisaient deja pour le vent de face.
+// ATTENTION : la penalite DIMINUE par rapport a l'ancienne table inventee
+// (2,25 a 20 kt). Au-dela d'une dizaine de noeuds les droites sortent du
+// cadre : la valeur est alors le prolongement de la droite, et c'est de toute
+// facon au-dela de la limite de vent arriere de l'avion.
 function wF_att(k,d){
   if(d==="face") return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
-  return L([[0,1.0],[2,1.08],[4,1.17],[6,1.27],[8,1.38],[10,1.50],[12,1.63],[14,1.77],[16,1.92],[18,2.08],[20,2.25]],k);
+  return L([[0,1.0],[2,1.072],[4,1.143],[6,1.215],[8,1.286],[10,1.358],[12,1.430],[14,1.501],[16,1.573],[18,1.644],[20,1.716]],k);
 }
 
 // Correction piste atterrissage
@@ -10484,9 +10494,19 @@ function mF(m){return L([[550,.625],[575,.672],[600,.719],[625,.765],[650,.814],
 // l'atterrissage sont identiques : 0,888 / 0,775 / 0,686 / 0,623 a 5, 10, 15 et
 // 20 kt sur les deux abaques. Vent arriere INCHANGE (courbes en pointilles non
 // relevables au pixel) — a verifier sur le manuel papier.
+// Vent ARRIERE, desormais MESURE. Les traits de l'abaque sont pointilles mais
+// DROITS (residu < 2,4 px sur 80 a 140 points, courbure negligeable), ce qui
+// rend la majoration LINEAIRE en vitesse : f = 1 + 0,0358 x kt. Les neuf
+// droites exploitables des deux abaques donnent 0,0358 +/- 0,0008 par noeud,
+// et les deux panneaux concordent (1,358 et 1,356 a 10 kt) comme ils le
+// faisaient deja pour le vent de face.
+// ATTENTION : la penalite DIMINUE par rapport a l'ancienne table inventee
+// (2,25 a 20 kt). Au-dela d'une dizaine de noeuds les droites sortent du
+// cadre : la valeur est alors le prolongement de la droite, et c'est de toute
+// facon au-dela de la limite de vent arriere de l'avion.
 function wF(k,d){
   if(d==="face")return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
-  return L([[0,1.0],[2,1.08],[4,1.17],[6,1.27],[8,1.38],[10,1.50],[12,1.63],[14,1.77],[16,1.92],[18,2.08],[20,2.25]],k);
+  return L([[0,1.0],[2,1.072],[4,1.143],[6,1.215],[8,1.286],[10,1.358],[12,1.430],[14,1.501],[16,1.573],[18,1.644],[20,1.716]],k);
 }
 // Panneau obstacle du decollage : distance a 50 ft en fonction du roulement.
 // MESURE sur les 14 droites imprimees, qui donnent un rapport constant de
@@ -12488,7 +12508,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-03';
+const APP_VERSION = '12-26-04';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
