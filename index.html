@@ -579,6 +579,13 @@ input[type="date"]{-webkit-appearance:none;appearance:none;box-sizing:border-box
   background:#fff5f5;border:1px solid #fc8181;border-radius:6px;
   padding:8px 12px;font-size:12px;color:#c53030;display:none;margin-top:8px;
 }
+/* Encart des conditions qui sortent du domaine lu sur l'abaque */
+.abq-warn{
+  background:#fffbeb;border:1px solid #d69e2e;border-radius:6px;
+  padding:8px 12px;font-size:12px;color:#744210;display:none;margin-top:8px;
+  line-height:1.45;
+}
+.abq-warn b{color:#975a16;}
 
 /* ===== BOUTONS PISTE / VENT ===== */
 .btn-grp{display:flex;gap:5px;flex-wrap:wrap;}
@@ -1452,6 +1459,39 @@ canvas{display:block;max-width:100%;}
 @keyframes syncSpin{to{transform:rotate(360deg)}}
 /* ℹ/nuage : paire du bandeau sur grand écran, paire de la barre avion sur mobile */
 @media(min-width:861px){ #btn-sync-m, #btn-info-m{display:none !important;} }
+
+/* ═══ Alignement des deux rangees d'actions de l'en-tete (desktop) ═══
+   Les actions se lisent en deux colonnes : Exit au-dessus de SAVE, et la paire
+   de boutons ronds au-dessus de PDF. Sans largeur imposee, chaque bouton prenait
+   celle de son contenu : les bords droits etaient decales de 10 px d'une rangee
+   a l'autre, et le groupe de ronds etait 11 px plus etroit que PDF.
+   Les deux colonnes font la meme largeur et les deux rangees le meme ecart.
+   Limite au-dela de 1200 px : en dessous, les mises en page tablette compactent
+   deja ces boutons (Exit en icone seule, etc.). */
+@media (min-width:1200px){
+  /* 86 px : largeur naturelle de SAVE, que son contenu empeche de reduire
+     (un element flex ne descend pas sous sa taille minimale). C'est donc elle
+     qui fixe la colonne, et les boutons ronds s'y calent. */
+  :root{ --hdr-col: 86px; --hdr-gap: 6px; }
+  #header-right{ gap:var(--hdr-gap); }
+  #bar-actions{ gap:var(--hdr-gap); }
+  #btn-exit, #btn-save-bar, #btn-pdf-bar{
+    width:var(--hdr-col);
+    justify-content:center;
+    flex-shrink:0;
+  }
+  #hdr-round-group{
+    width:var(--hdr-col);
+    display:flex;align-items:center;justify-content:space-between;
+    flex-shrink:0;
+  }
+  /* 2 x 38 + 10 d'ecart = 86 : les pastilles restent rondes et le groupe
+     occupe exactement la largeur du bouton PDF. */
+  #hdr-round-group > button{ width:38px !important;height:38px;padding:0; }
+}
+/* En dessous de 1200 px le groupe reste un simple conteneur transparent : il ne
+   doit ni imposer de largeur ni casser l'alignement des boutons ronds. */
+#hdr-round-group{ display:flex;align-items:center;gap:6px; }
 @media(max-width:860px){ #btn-sync, #btn-info{display:none !important;} }
 .sync-spin{animation:syncSpin 1s linear infinite;transform-origin:center;}
 /* Titre au-dessus des champs */
@@ -2121,7 +2161,7 @@ canvas{display:block;max-width:100%;}
     <h1>App</h1>
   </div>
   <div id="header-airac" title="Origine des données aérodromes / AIRAC utilisées">
-    <span class="airac-label">DONNÉES</span><span class="airac-val">XML AIRAC 11/26</span>
+    <span class="airac-label">DONNÉES</span><span class="airac-val">XML AIRAC 13/26</span>
   </div>
   <div id="header-right">
     <div id="header-warn" onclick="showCdbWarning()" title="Le CDB est responsable de ses calculs — Manuel de Vol">
@@ -2158,12 +2198,15 @@ canvas{display:block;max-width:100%;}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Admin
     </button>
     <!-- Bouton Déconnexion -->
-    <button class="hdr-btn" onclick="doLogout()" title="Se déconnecter"
+    <button class="hdr-btn" id="btn-exit" onclick="doLogout()" title="Se déconnecter"
       style="border-color:rgba(255,255,255,0.12);color:#718096;"
       onmouseover="this.style.borderColor='#718096';this.style.color='#a0aec0'"
       onmouseout="this.style.borderColor='rgba(255,255,255,0.12)';this.style.color='#718096'">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Exit
     </button>
+    <!-- Les deux boutons ronds forment un groupe de largeur fixe, cale sur le
+         bouton PDF de la ligne du dessous (voir --hdr-col-b). -->
+    <div id="hdr-round-group">
     <!-- Bouton rond Synchronisation cloud : bordure rouge = modifications non
          synchronisées, verte = synchronisé (synchro auto au lancement puis
          toutes les 5 min, silencieuse ; clic = synchro manuelle avec message) -->
@@ -2179,6 +2222,7 @@ canvas{display:block;max-width:100%;}
       onmouseout="this.style.borderColor='rgba(255,255,255,0.2)';this.style.color='#a0aec0'">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
     </button>
+    </div>
   </div>
 </div>
 
@@ -2282,7 +2326,7 @@ canvas{display:block;max-width:100%;}
       </div>
     </fieldset>
     <div id="bar-actions" style="display:flex;gap:6px;align-items:center;">
-    <button onclick="saveToHistoryOnly()" title="Enregistrer dans l'historique (sans PDF)"
+    <button id="btn-save-bar" onclick="saveToHistoryOnly()" title="Enregistrer dans l'historique (sans PDF)"
       style="padding:6px 10px;background:#16213e;color:#fff;border:1px solid #2c5282;border-radius:6px;
              cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center;gap:4px;">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -2517,6 +2561,7 @@ canvas{display:block;max-width:100%;}
           </div>
         </div>
         <div id="warnEl">▲ Distance &gt; 700m — vérifier la piste disponible</div>
+        <div id="abqWarn" class="abq-warn"></div>
         <!-- Comparatif mode manuel -->
         <div id="manual-compar" style="display:none;margin-top:10px;background:#f7f8fa;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;"></div>
       </div>
@@ -3086,6 +3131,7 @@ canvas{display:block;max-width:100%;}
         <div style="margin-top:6px;font-size:11px;color:#718096;background:#f7f8fa;padding:5px 10px;border-radius:6px;">
           Gaz réduit · Volets 35° · Freins appliqués · Piste en dur sèche
         </div>
+        <div id="att-abqWarn" class="abq-warn"></div>
         <div style="height:1px;background:#e2e8f0;margin:12px 0;"></div>
         <!-- Longueur piste nécessaire inline -->
         <div class="att-piste-inline">
@@ -4347,12 +4393,12 @@ function resetAerodromes() {
 }
 
 // ═══════════════════════════════════════════════════════
-// BASE AÉRODROMES FRANÇAIS — 434 aérodromes (AIRAC cycle 11/26)
+// BASE AÉRODROMES FRANÇAIS — 434 aérodromes (AIRAC cycle 13/26)
 // Champs : i=ICAO, s=Statut(CAP/RST/PRV), n=Nom, e=Altitude_ft,
 //          tc=Type_Contrôle, r=Radio_Principal,
 //          f=Fréquences par service avec horaires (ordre ATIS/SOL/TWR/APP/FIS/VDF/AFIS/A/A, si applicable),
 //          np=Nb_Pistes, dp=Détail_Pistes, tdp=Alt_Tour_de_Piste_ft (si dispo), c=Commune
-// Source : SIA / AIP France — AIRAC cycle 11/26 (2026-10-29)
+// Source : SIA / AIP France — AIRAC cycle 13/26 (2026-12-24)
 // ═══════════════════════════════════════════════════════
 const FR_AERODROMES = [
   {"i":"LF01","s":"PRV","n":"ALBE","e":0,"tc":"NIL","np":1,"dp":"08/26* (400m, revêtue)"},
@@ -4391,7 +4437,7 @@ const FR_AERODROMES = [
   {"i":"LFAX","s":"CAP","n":"MORTAGNE AU PERCHE","e":886,"tc":"NIL","np":1,"dp":"07/25* (720m, revêtue)"},
   {"i":"LFAY","s":"CAP","n":"AMIENS-GLISY","e":208,"tc":"A/A","r":"AMIENS","f":"A/A 119.890 (H24)","np":2,"dp":"12/30* (1292m, revêtue) ; 12R/30L (900m, non revêtue)","c":"7 km ESE Amiens"},
   {"i":"LFBA","s":"CAP","n":"AGEN LA GARENNE","e":204,"tc":"TWR","r":"AGEN Tour","f":"ATIS 129.605 (H24) ; TWR 121.305 (HO) ; A/A 121.305 (HX)","np":1,"dp":"11/29* (2165m, revêtue)","c":"3 km SW Agen"},
-  {"i":"LFBD","s":"CAP","n":"BORDEAUX MERIGNAC","e":166,"tc":"TWR","r":"MERIGNAC Sol","f":"ATIS 131.155 (H24) ; SOL 121.905 (H24) / 121.730 (H24) ; APP 121.205 (H24) / 119.275 (H24) ; FIS 120.575 (H24) ; VDF 118.300 (H24) / 120.575 (H24)","np":2,"dp":"11/29 (2415m, enrobé bitumineux) ; 05/23* (3100m, enrobé bitumineux)","c":"10 km Ouest de Bordeaux / 10 km West of Bordeaux"},
+  {"i":"LFBD","s":"CAP","n":"BORDEAUX MERIGNAC","e":166,"tc":"TWR","r":"MERIGNAC Sol","f":"ATIS 131.155 (H24) ; SOL 121.905 (H24) / 121.730 (H24) ; APP 121.205 (H24) / 119.275 (H24) ; FIS 120.575 (H24) ; VDF 118.305 (H24) / 120.575 (H24)","np":2,"dp":"11/29 (2415m, enrobé bitumineux) ; 05/23* (3100m, enrobé bitumineux)","c":"10 km Ouest de Bordeaux / 10 km West of Bordeaux"},
   {"i":"LFBE","s":"CAP","n":"BERGERAC DORDOGNE PERIGORD","e":172,"tc":"TWR","r":"BERGERAC Tour","f":"ATIS 127.480 (HO) ; TWR 119.805 (HO)","np":2,"dp":"09/27* (2205m, béton bitumineux) ; 09R/27L (770m, non revêtue)","c":"3 km SSE BERGERAC (24 - Dordogne)"},
   {"i":"LFBF","s":"CAP","n":"TOULOUSE FRANCAZAL","e":535,"tc":"AFIS","r":"FRANCAZAL Information","f":"AFIS 118.805 (HO)","np":1,"dp":"11/29* (1800m, enrobé bitumineux)","c":"4.3 NM SW TOULOUSE (31-HAUTE GARONNE)"},
   {"i":"LFBG","s":"RST","n":"COGNAC CHATEAUBERNARD","e":103,"tc":"TWR","r":"COGNAC Tour","f":"TWR 257.800 (HX) / 253.200 (HX) ; APP 121.500 (HX) / 142.450 (HX) ; VDF 121.500 (HX) / 138.025 (HX)","np":2,"dp":"05/23* (2422m, revêtue) ; 08/26 (1814m, revêtue)","c":"2.8 Km S COGNAC (16 - CHARENTE)"},
@@ -4410,7 +4456,7 @@ const FR_AERODROMES = [
   {"i":"LFBX","s":"CAP","n":"PERIGUEUX BASSILLAC","e":328,"tc":"AFIS","r":"PERIGUEUX Information","f":"AFIS 118.780 (HO)","np":2,"dp":"11/29* (1750m, revêtue) ; 11L/29R (845m, non revêtue)","c":"8 km ENE Périgueux"},
   {"i":"LFBY","s":"RST","n":"DAX SEYRESSE","e":102,"tc":"TWR","r":"DAX Tour","f":"ATIS 140.075 (HO) ; SOL 121.775 (HO) ; TWR 336.550 (HO) / 40.800 (HO) ; APP 335.775 (HO) / 122.050 (HO)","np":1,"dp":"07/25* (800m, macadam)","c":"2.5Km SW DAX (40 - LANDES)  /  2.5Km SW DAX (40 - LANDES)"},
   {"i":"LFBZ","s":"CAP","n":"BIARRITZ PAYS BASQUE","e":245,"tc":"TWR","r":"BIARRITZ Tour","f":"ATIS 128.230 (HO) ; SOL 121.955 (HO) ; TWR 118.705 (HO) ; APP 125.605 (HO) ; FIS 119.180 (HO)","np":1,"dp":"09/27* (2250m, béton bitumineux)","c":"0,8 NM SE de BIARRITZ  / 0,8 NM SE from BIARRITZ"},
-  {"i":"LFCA","s":"CAP","n":"CHATELLERAULT TARGE","e":210,"tc":"A/A","r":"CHATELLERAULT","f":"A/A 120.055 (HX)","np":1,"dp":"18/36* (800m, revêtue)"},
+  {"i":"LFCA","s":"CAP","n":"CHATELLERAULT TARGE","e":210,"tc":"A/A","r":"CHATELLERAULT","f":"A/A 120.055 (HX)","np":2,"dp":"18/36* (800m, revêtue) ; 18L/36R (530m, non revêtue)"},
   {"i":"LFCB","s":"CAP","n":"BAGNERES DE LUCHON","e":2028,"tc":"NIL","np":1,"dp":"01/19* (750m, non revêtue)"},
   {"i":"LFCC","s":"CAP","n":"CAHORS LALBENQUE","e":912,"tc":"AFIS","r":"CAHORS Information","f":"AFIS 119.230 (HO)","np":2,"dp":"13/31* (1500m, revêtue) ; 13L/31R (1080m, non revêtue)","c":"12 km S Cahors"},
   {"i":"LFCD","s":"CAP","n":"ANDERNOS LES BAINS","e":65,"tc":"A/A","r":"ANDERNOS","f":"A/A 120.405 (HX)","np":1,"dp":"13/31* (1252m, non revêtue)"},
@@ -4421,7 +4467,7 @@ const FR_AERODROMES = [
   {"i":"LFCI","s":"CAP","n":"ALBI LE SEQUESTRE","e":565,"tc":"AFIS","r":"ALBI Information","f":"AFIS 118.955 (HO)","np":1,"dp":"09/27* (1560m, revêtue)","c":"2,5 km SW ALBI"},
   {"i":"LFCJ","s":"CAP","n":"JONZAC NEULLES","e":118,"tc":"A/A","r":"JONZAC","f":"A/A 118.155 (HX)","np":1,"dp":"14/32* (1376m, revêtue)"},
   {"i":"LFCK","s":"CAP","n":"CASTRES MAZAMET","e":785,"tc":"AFIS","r":"CASTRES Information","f":"AFIS 118.505 (HO) ; A/A 118.505 (HX)","np":1,"dp":"14/32* (1820m, revêtue)","c":"7 km SSE Castres"},
-  {"i":"LFCL","s":"CAP","n":"TOULOUSE LASBORDES","e":460,"tc":"TWR","r":"LASBORDES Tour","f":"ATIS 128.105 (HX) ; TWR 122.700 (HO) ; VDF 122.700 (HO)","np":2,"dp":"15/33* (950m, revêtue) ; 15R/33L (350m, non revêtue)"},
+  {"i":"LFCL","s":"CAP","n":"TOULOUSE LASBORDES","e":460,"tc":"TWR","r":"LASBORDES Tour","f":"ATIS 128.105 (HX) ; TWR 122.705 (HO) ; VDF 122.700 (HO)","np":2,"dp":"15/33* (950m, revêtue) ; 15R/33L (350m, non revêtue)"},
   {"i":"LFCM","s":"CAP","n":"MILLAU LARZAC","e":2606,"tc":"A/A","r":"MILLAU","f":"A/A 120.805 (H24)","np":1,"dp":"14/32* (1700m, revêtue)"},
   {"i":"LFCN","s":"CAP","n":"NOGARO","e":304,"tc":"A/A","r":"NOGARO","f":"A/A 119.505 (H24)","np":2,"dp":"14/32* (999m, revêtue) ; 14R/32L (950m, non revêtue)"},
   {"i":"LFCO","s":"CAP","n":"OLORON HERRERE","e":984,"tc":"A/A","r":"OLORON","f":"A/A 118.780 (H24)","np":2,"dp":"07R/25L (1030m, non revêtue) ; 07L/25R* (1080m, non revêtue)"},
@@ -4547,7 +4593,7 @@ const FR_AERODROMES = [
   {"i":"LFHQ","s":"CAP","n":"SAINT FLOUR COLTINES","e":3218,"tc":"A/A","r":"SAINT FLOUR","f":"A/A 120.055 (H24)","np":1,"dp":"01/19* (1310m, revêtue)"},
   {"i":"LFHR","s":"CAP","n":"BRIOUDE BEAUMONT","e":1487,"tc":"NIL","np":2,"dp":"15R/33L (970m, non revêtue) ; 15L/33R* (870m, non revêtue)"},
   {"i":"LFHS","s":"CAP","n":"BOURG CEYZERIAT","e":857,"tc":"A/A","r":"BOURG","f":"A/A 118.455 (HO)","np":2,"dp":"18/36* (1139m, revêtue) ; 18R/36L (725m, non revêtue)"},
-  {"i":"LFHT","s":"CAP","n":"AMBERT LE POYET","e":1848,"tc":"NIL","np":1,"dp":"02/20* (736m, revêtue)"},
+  {"i":"LFHT","s":"CAP","n":"AMBERT LE POYET","e":1848,"tc":"NIL","np":1,"dp":"01/19* (736m, revêtue)"},
   {"i":"LFHU","s":"RST","n":"L'ALPE D'HUEZ","e":6103,"tc":"A/A","r":"L'ALPE D'HUEZ","f":"A/A 120.605 (HX)","np":1,"dp":"06/24* (448m, revêtue)","c":"(1.5 Km ESE l'Alpe d'Huez) / HUEZ EN OISANS-38"},
   {"i":"LFHV","s":"CAP","n":"VILLEFRANCHE TARARE","e":1076,"tc":"A/A","r":"TARARE","f":"A/A 118.255 (HX)","np":2,"dp":"18/36* (1040m, revêtue) ; 18L/36R (880m, non revêtue)","c":"10 km SW Villefranche sur Saône"},
   {"i":"LFHW","s":"RST","n":"BELLEVILLE VILLIE MORGON","e":705,"tc":"NIL","np":1,"dp":"16/34* (507m, non revêtue)"},
@@ -4591,7 +4637,7 @@ const FR_AERODROMES = [
   {"i":"LFKF","s":"CAP","n":"FIGARI SUD CORSE","e":85,"tc":"TWR","r":"FIGARI Tour","f":"ATIS 118.730 (HX) ; SOL 121.805 (HX) ; TWR 120.300 (HX)","np":1,"dp":"04/22* (2480m, béton bitumineux)","c":"1,6 NM NW FIGARI"},
   {"i":"LFKG","s":"RST","n":"GHISONACCIA ALZITONE","e":177,"tc":"NIL","np":1,"dp":"18/36* (800m, revêtue)"},
   {"i":"LFKH","s":"RST","n":"SAINT JEAN D'AVELANNE","e":964,"tc":"NIL","np":1,"dp":"02/20* (407m, non revêtue)"},
-  {"i":"LFKJ","s":"CAP","n":"AJACCIO NAPOLEON BONAPARTE","e":19,"tc":"TWR","r":"AJACCIO Tour","f":"ATIS 126.930 (H24) ; SOL 121.705 (H24) ; TWR 118.075 (H24) ; APP 121.050 (H24) / 127.780 (H24) ; FIS 119.825 (H24) ; VDF 118.075 (H24) / 121.050 (H24)","np":1,"dp":"02/20* (2300m, béton bitumineux)","c":"5 km Est d'Ajaccio / 5 km East of Ajaccio"},
+  {"i":"LFKJ","s":"CAP","n":"AJACCIO NAPOLEON BONAPARTE","e":19,"tc":"TWR","r":"AJACCIO Tour","f":"ATIS 126.930 (H24) ; SOL 121.705 (H24) ; TWR 118.080 (H24) ; APP 121.050 (H24) / 127.780 (H24) ; FIS 119.825 (H24) ; VDF 118.080 (H24) / 121.050 (H24)","np":1,"dp":"02/20* (2300m, béton bitumineux)","c":"5 km Est d'Ajaccio / 5 km East of Ajaccio"},
   {"i":"LFKK","s":"PRV","n":"MONTMEILLEUR","e":2992,"tc":"NIL","np":1,"dp":"09/27* (560m, non revêtue)"},
   {"i":"LFKL","s":"RST","n":"LYON BRINDAS","e":1040,"tc":"NIL","np":1,"dp":"01/19* (438m, non revêtue)"},
   {"i":"LFKM","s":"RST","n":"SAINT GALMIER","e":1269,"tc":"NIL","np":1,"dp":"16/34* (650m, non revêtue)"},
@@ -4626,7 +4672,7 @@ const FR_AERODROMES = [
   {"i":"LFLY","s":"CAP","n":"LYON BRON","e":659,"tc":"TWR","r":"BRON Tour","f":"ATIS 128.130 (HO) ; SOL 121.705 (HO) ; TWR 118.105 (HO)","np":1,"dp":"16/34* (1820m, revêtue)","c":"10 km E Lyon"},
   {"i":"LFLZ","s":"CAP","n":"FEURS CHAMBEON","e":1095,"tc":"NIL","np":1,"dp":"15/33* (940m, non revêtue)"},
   {"i":"LFMA","s":"CAP","n":"AIX LES MILLES","e":368,"tc":"TWR","r":"AIX Tour","f":"ATIS 136.230 (H24) ; SOL 121.605 (HO) ; TWR 118.755 (HO) ; VDF 118.755 (HO)","np":1,"dp":"14/32* (1604m, revêtue)","c":"6 km WSW Aix en Provence  (13 - Bouches du Rhône)"},
-  {"i":"LFMC","s":"RST","n":"LE LUC LE CANNET","e":265,"tc":"TWR","r":"LE LUC Tour","f":"ATIS 128.650 (HX) ; TWR 123.000 (HX) / 121.850 (HX) ; APP 276.025 (HX) / 141.300 (HX) ; VDF 123.500 (HX) / 121.500 (HX)","np":2,"dp":"09/27 (799m, macadam) ; 13/31* (1399m, macadam)","c":"6 Km E LE LUC (83 - VAR)"},
+  {"i":"LFMC","s":"RST","n":"LE LUC LE CANNET","e":265,"tc":"TWR","r":"LE LUC Tour","f":"ATIS 128.650 (HX) ; TWR 123.000 (HX) / 121.850 (HX) ; APP 276.025 (HX) / 141.300 (HX) ; VDF 124.285 (HX) / 121.500 (HX)","np":2,"dp":"09/27 (799m, macadam) ; 13/31* (1399m, macadam)","c":"6 Km E LE LUC (83 - VAR)"},
   {"i":"LFMD","s":"CAP","n":"CANNES MANDELIEU","e":14,"tc":"TWR","r":"LERINS Tour","f":"ATIS 130.480 (HO) ; SOL 121.805 (HO) ; TWR 120.780 (HO) / 118.630 (HO) ; VDF 118.630 (HO)","np":3,"dp":"17/35* (1540m, revêtue) ; 04/22 (760m, revêtue) ; 17L/35R (550m, non revêtue)","c":"3.2 NM W CANNES"},
   {"i":"LFME","s":"CAP","n":"NIMES COURBESSAC","e":197,"tc":"A/A","r":"COURBESSAC","f":"A/A 118.255 (HX)","np":2,"dp":"18R/36L* (940m, non revêtue) ; 18L/36R (910m, non revêtue)","c":"5 km ENE Nîmes (30 - Gard)"},
   {"i":"LFMF","s":"CAP","n":"FAYENCE","e":738,"tc":"A/A","r":"FAYENCE","f":"A/A 119.055 (HX)","np":3,"dp":"10L/28R* (785m, non revêtue) ; 10R/28L (830m, non revêtue) ; 32 (650m, non revêtue)"},
@@ -4635,8 +4681,8 @@ const FR_AERODROMES = [
   {"i":"LFMI","s":"RST","n":"ISTRES LE TUBE","e":82,"tc":"TWR","r":"ISTRES Tour","f":"SOL 397.050 (HX) / 122.100 (HX) ; TWR 257.800 (HX) / 123.600 (HX) ; APP 142.450 (HX) / 359.550 (HX) ; VDF 123.600 (HX) / 127.925 (HX)","np":1,"dp":"15/33* (3750m, béton)","c":"3.3 Km NNW ISTRES (13 - BOUCHES DU RHONE)"},
   {"i":"LFMK","s":"CAP","n":"CARCASSONNE SALVAZA","e":434,"tc":"TWR","r":"CARCASSONNE Tour","f":"ATIS 120.030 (HX) ; TWR 134.505 (HO) ; VDF 134.505 (HO)","np":2,"dp":"09/27* (2050m, revêtue) ; 09L/27R (792m, gazon)","c":"3 km W CARCASSONNE."},
   {"i":"LFML","s":"CAP","n":"MARSEILLE PROVENCE","e":70,"tc":"TWR","r":"PROVENCE Tour","f":"ATIS 125.355 (H24) ; SOL 121.905 (H24) ; TWR 123.730 (H24) / 133.105 (H24) ; APP 120.205 (H24) / 129.480 (H24) ; FIS 126.260 (H24) / 131.230 (H24) ; VDF 121.500 (H24) / 121.430 (H24)","np":2,"dp":"13R/31L (2370m, béton bitumineux) ; 13L/31R* (3500m, béton bitumineux)","c":"14.6 NM NW de MARSEILLE."},
-  {"i":"LFMN","s":"CAP","n":"NICE COTE D'AZUR","e":12,"tc":"TWR","r":"NICE Tour","f":"ATIS 129.605 (H24) / 136.580 (H24) ; SOL 121.705 (H24) ; TWR 118.705 (H24) / 122.380 (H24) ; APP 125.580 (H24) / 120.160 (H24) ; FIS 122.930 (H24) / 124.430 (H24) ; VDF 118.705 (H24) / 122.380 (H24)","np":2,"dp":"04R/22L* (2963m, béton bitumineux) ; 04L/22R (2628m, béton bitumineux)","c":"3,2 NM SW de NICE / 3,2 NM SW NICE"},
-  {"i":"LFMP","s":"CAP","n":"PERPIGNAN RIVESALTES","e":144,"tc":"TWR","r":"PERPIGNAN Tour","f":"ATIS 127.880 (HO) ; SOL 121.780 (HO) ; TWR 118.300 (HO) ; VDF 118.300 (HO) ; A/A 118.300 (HX)","np":2,"dp":"15/33* (2500m, macadam) ; 13/31 (1085m, macadam)","c":"2 NM NW de PERPIGNAN."},
+  {"i":"LFMN","s":"CAP","n":"NICE COTE D'AZUR","e":12,"tc":"TWR","r":"NICE Tour","f":"ATIS 129.605 (H24) / 136.580 (H24) ; SOL 121.705 (H24) ; TWR 118.705 (H24) / 122.380 (H24) ; APP 125.580 (H24) / 120.160 (H24) ; FIS 122.930 (H24) / 125.580 (H24) / 124.430 (H24) ; VDF 118.705 (H24) / 122.380 (H24)","np":2,"dp":"04R/22L* (2963m, béton bitumineux) ; 04L/22R (2628m, béton bitumineux)","c":"3,2 NM SW de NICE / 3,2 NM SW NICE"},
+  {"i":"LFMP","s":"CAP","n":"PERPIGNAN RIVESALTES","e":144,"tc":"TWR","r":"PERPIGNAN Tour","f":"ATIS 127.880 (HO) ; SOL 121.780 (HO) ; TWR 118.305 (HO) ; VDF 118.305 (HO) ; A/A 118.305 (HX)","np":2,"dp":"15/33* (2500m, macadam) ; 13/31 (1085m, macadam)","c":"2 NM NW de PERPIGNAN."},
   {"i":"LFMQ","s":"CAP","n":"LE CASTELLET","e":1391,"tc":"AFIS","r":"LE CASTELLET Information","f":"AFIS 119.005 (HX)","np":1,"dp":"12/30* (1485m, béton bitumineux)","c":"5 km N Le Castellet"},
   {"i":"LFMR","s":"CAP","n":"BARCELONNETTE SAINT PONS","e":3714,"tc":"NIL","np":1,"dp":"09/27* (800m, revêtue)"},
   {"i":"LFMS","s":"CAP","n":"ALES CEVENNES","e":668,"tc":"A/A","r":"ALES","f":"A/A 130.205 (HX)","np":1,"dp":"01/19* (1400m, revêtue)"},
@@ -4694,7 +4740,7 @@ const FR_AERODROMES = [
   {"i":"LFPA","s":"CAP","n":"PERSAN BEAUMONT","e":149,"tc":"A/A","r":"PERSAN","f":"A/A 119.505 (HX)","np":3,"dp":"05/23 (972m, non revêtue) ; 10L/28R* (830m, revêtue) ; 10R/28L (882m, non revêtue)"},
   {"i":"LFPB","s":"CAP","n":"PARIS LE BOURGET","e":220,"tc":"TWR","r":"LE BOURGET Tour","f":"ATIS 120.005 (HO) ; SOL 121.905 (HO) ; TWR 118.930 (HO) / 118.405 (HO) ; APP 118.805 (HO) ; FIS 123.835 (HO)","np":3,"dp":"07/25* (2991m, béton bitumineux) ; 09/27 (1847m, béton bitumineux) ; 03/21 (2395m, béton bitumineux)","c":"6.5 NM au NNE de PARIS."},
   {"i":"LFPD","s":"CAP","n":"BERNAY SAINT MARTIN","e":555,"tc":"A/A","r":"BERNAY","f":"A/A 119.230 (H24)","np":1,"dp":"10/28* (1200m, non revêtue)"},
-  {"i":"LFPE","s":"CAP","n":"MEAUX ESBLY","e":220,"tc":"TWR","r":"MEAUX Tour","f":"ATIS 126.725 (HO) ; TWR 120.150 (HO) ; A/A 120.150 (HX)","np":4,"dp":"16R/34L (1020m, non revêtue) ; 16L/34R (1020m, non revêtue) ; 07R/25L (1075m, non revêtue) ; 07L/25R* (1145m, non revêtue)"},
+  {"i":"LFPE","s":"CAP","n":"MEAUX ESBLY","e":220,"tc":"TWR","r":"MEAUX Tour","f":"ATIS 126.730 (HO) ; TWR 120.155 (HO) ; A/A 120.155 (HX)","np":4,"dp":"15R/33L (1020m, non revêtue) ; 15L/33R (1020m, non revêtue) ; 06R/24L (1075m, non revêtue) ; 06L/24R* (1145m, non revêtue)"},
   {"i":"LFPF","s":"RST","n":"BEYNES THIVERVAL","e":371,"tc":"A/A","r":"BEYNES","f":"A/A 120.430 (HX)","np":1,"dp":"12/30* (1000m, non revêtue)"},
   {"i":"LFPG","s":"CAP","n":"PARIS CHARLES DE GAULLE","e":392,"tc":"TWR","r":"DE GAULLE Tour","f":"ATIS 127.130 (H24) / 128.230 (H24) ; SOL 121.780 (H24) / 121.980 (H24) ; TWR 118.655 (H24) / 131.605 (H24) ; APP 131.205 (H24) / 136.280 (H24)","np":4,"dp":"09R/27L (4200m, béton bitumineux) ; 08L/26R* (4142m, béton bitumineux) ; 09L/27R* (2700m, béton bitumineux) ; 08R/26L (2700m, béton bitumineux)","c":"13.5 NM de PARIS"},
   {"i":"LFPH","s":"CAP","n":"CHELLES LE PIN","e":208,"tc":"A/A","r":"CHELLES","f":"A/A 123.930 (HX)","np":2,"dp":"04/22* (600m, non revêtue) ; 11/29 (650m, non revêtue)"},
@@ -4708,8 +4754,8 @@ const FR_AERODROMES = [
   {"i":"LFPT","s":"CAP","n":"PONTOISE CORMEILLES EN VEXIN","e":325,"tc":"TWR","r":"PONTOISE Tour","f":"ATIS 124.130 (HO) ; TWR 121.205 (HO) ; VDF 121.205 (HO)","np":2,"dp":"04/22* (1689m, revêtue) ; 12/30 (1548m, revêtue)","c":"7 km NW Pontoise"},
   {"i":"LFPU","s":"CAP","n":"MORET EPISY","e":253,"tc":"A/A","r":"MORET","f":"A/A 120.055 (H24)","np":1,"dp":"06/24* (822m, non revêtue)"},
   {"i":"LFPV","s":"RST","n":"VILLACOUBLAY VELIZY","e":585,"tc":"TWR","r":"VILLA Tour","f":"TWR 128.950 (HX) / 121.750 (HX) ; APP 119.425 (HX) / 123.750 (HX)","np":1,"dp":"09/27* (1957m, enrobé bitumineux)","c":"5 Km SE VERSAILLES - 1.5 Km S VELIZY (78 - YVELYNES)"},
-  {"i":"LFPX","s":"CAP","n":"CHAVENAY VILLEPREUX","e":424,"tc":"TWR","r":"CHAVENAY Tour","f":"ATIS 125.275 (HO) ; SOL 121.900 (HO) ; TWR 129.525 (HO)","np":2,"dp":"05/23* (825m, non revêtue) ; 10/28 (710m, non revêtue)"},
-  {"i":"LFPZ","s":"CAP","n":"SAINT CYR L'ECOLE","e":372,"tc":"TWR","r":"SAINT CYR Tour","f":"ATIS 131.025 (HO) ; SOL 121.950 (HO) ; TWR 118.000 (HO) ; A/A 118.000 (HX)","np":2,"dp":"11L/29R* (890m, non revêtue) ; 11R/29L (865m, non revêtue)"},
+  {"i":"LFPX","s":"CAP","n":"CHAVENAY VILLEPREUX","e":424,"tc":"TWR","r":"CHAVENAY Tour","f":"ATIS 125.280 (HO) ; SOL 121.905 (HO) ; TWR 129.530 (HO)","np":2,"dp":"05/23* (825m, non revêtue) ; 10/28 (710m, non revêtue)"},
+  {"i":"LFPZ","s":"CAP","n":"SAINT CYR L'ECOLE","e":372,"tc":"TWR","r":"SAINT CYR Tour","f":"ATIS 131.030 (HO) ; SOL 121.955 (HO) ; TWR 118.005 (HO) ; A/A 118.005 (HX)","np":2,"dp":"11L/29R* (890m, non revêtue) ; 11R/29L (865m, non revêtue)","c":"4 km WNW Versailles (78 - Yvelines)"},
   {"i":"LFQA","s":"CAP","n":"REIMS PRUNAY","e":313,"tc":"AFIS","r":"PRUNAY Information","f":"AFIS 134.930 (HO) ; A/A 134.930 (HO)","np":2,"dp":"07/25* (1150m, revêtue) ; 07R/25L (1002m, non revêtue)","c":"10 km ESE de Reims"},
   {"i":"LFQB","s":"CAP","n":"TROYES BARBEREY","e":389,"tc":"AFIS","r":"TROYES Information","f":"VDF 123.730 (HO) ; AFIS 123.730 (HO) ; A/A 123.730 (HX)","np":3,"dp":"17/35* (1649m, revêtue) ; 05/23 (734m, non revêtue) ; 17R/35L (900m, non revêtue)","c":"2 km NW Troyes"},
   {"i":"LFQC","s":"CAP","n":"LUNEVILLE CROISMARE","e":790,"tc":"NIL","np":2,"dp":"09/27* (1040m, revêtue) ; 09R/27L (750m, non revêtue)"},
@@ -4773,7 +4819,7 @@ const FR_AERODROMES = [
   {"i":"LFSW","s":"CAP","n":"EPERNAY PLIVOT","e":291,"tc":"A/A","r":"EPERNAY","f":"A/A 120.185 (HX)","np":2,"dp":"10/28 (960m, non revêtue) ; 04/22* (1200m, non revêtue)"},
   {"i":"LFSX","s":"RST","n":"LUXEUIL SAINT SAUVEUR","e":885,"tc":"TWR","r":"LUXEUIL Tour","f":"TWR 122.100 (HX) / 243.000 (HX) ; APP 129.925 (HX) / 298.300 (HX)","np":1,"dp":"11/29* (2433m, béton)","c":"3 Km SW LUXEUIL (70-HAUTE SAONE)"},
   {"i":"LFTA","s":"RST","n":"LA-TRANCHE-SUR-MER","e":9,"tc":"NIL","np":1,"dp":"17/35* (800m, non revêtue)","c":"2.4 km NE La-Tranche-sur-Mer"},
-  {"i":"LFTB","s":"CAP","n":"MARIGNANE BERRE","e":0,"tc":"NIL","np":1,"dp":"13/31* (1000m, )"},
+  {"i":"LFTB","s":"CAP","n":"MARIGNANE BERRE","e":0,"tc":"NIL","np":1,"dp":"13/31* (1000m, hydrocarboné)"},
   {"i":"LFTF","s":"CAP","n":"CUERS PIERREFEU","e":269,"tc":"TWR","r":"CUERS Tour","f":"TWR 119.700 (HO) / 122.700 (HO)","np":1,"dp":"11/29* (1925m, revêtue)"},
   {"i":"LFTH","s":"RST","n":"HYERES LE PALYVESTRE","e":13,"tc":"TWR","r":"HYERES Tour","f":"ATIS 129.650 (HX) ; TWR 257.800 (HX) / 343.325 (HX) ; APP 339.250 (HO) / 378.075 (HO) ; VDF 118.825 (HX) / 126.325 (HX)","np":2,"dp":"05/23* (2121m, béton bitumineux) ; 13/31 (1809m, béton bitumineux)","c":"3 km SE HYERES (83 - VAR) / 3 km SE away from HYERES (83 - VAR)"},
   {"i":"LFTM","s":"RST","n":"SERRES LA BATIE MONTSALEON","e":2328,"tc":"NIL","np":1,"dp":"18/36* (650m, non revêtue)"},
@@ -6272,9 +6318,19 @@ function mF_att(m){ return L([[550,0.881],[575,0.895],[600,0.911],[625,0.926],
 // Vent arriere INCHANGE : les courbes en pointilles de l'abaque sont trop
 // fines pour etre relevees au pixel — valeurs d'origine conservees, a
 // verifier sur le manuel papier.
+// Vent ARRIERE, desormais MESURE. Les traits de l'abaque sont pointilles mais
+// DROITS (residu < 2,4 px sur 80 a 140 points, courbure negligeable), ce qui
+// rend la majoration LINEAIRE en vitesse : f = 1 + 0,0358 x kt. Les neuf
+// droites exploitables des deux abaques donnent 0,0358 +/- 0,0008 par noeud,
+// et les deux panneaux concordent (1,358 et 1,356 a 10 kt) comme ils le
+// faisaient deja pour le vent de face.
+// ATTENTION : la penalite DIMINUE par rapport a l'ancienne table inventee
+// (2,25 a 20 kt). Au-dela d'une dizaine de noeuds les droites sortent du
+// cadre : la valeur est alors le prolongement de la droite, et c'est de toute
+// facon au-dela de la limite de vent arriere de l'avion.
 function wF_att(k,d){
   if(d==="face") return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
-  return L([[0,1.0],[2,1.08],[4,1.17],[6,1.27],[8,1.38],[10,1.50],[12,1.63],[14,1.77],[16,1.92],[18,2.08],[20,2.25]],k);
+  return L([[0,1.0],[2,1.072],[4,1.143],[6,1.215],[8,1.286],[10,1.358],[12,1.430],[14,1.501],[16,1.573],[18,1.644],[20,1.716]],k);
 }
 
 // Correction piste atterrissage
@@ -6329,6 +6385,39 @@ function setPisteAtt(p){
   if(tab&&tab.classList.contains("active")) computeAtt();
 }
 
+
+// ── Domaine reellement couvert par l'abaque en vent arriere ─────────────────
+// Les traits de vent arriere sont des droites qui MONTENT. Passe une certaine
+// vitesse, celle qui part du point d'entree sort par le haut du cadre : la
+// valeur n'est alors plus lue sur le graphique, elle est extrapolee. La limite
+// depend donc des conditions (altitude, temperature, masse), pas du seul vent :
+// une approche lourde et chaude sort du cadre bien plus tot qu'un vol leger.
+function limiteVentArriere(entree, plafond, fw){
+  if(!(entree > 0)) return 20;
+  for(let k = 0.5; k <= 20; k += 0.5){
+    if(entree * fw(k, "arr") > plafond) return k - 0.5;
+  }
+  return 20;
+}
+function texteVentArriere(entree, plafond, fw, w, wd){
+  if(wd !== "arr" || !(w > 0)) return "";
+  const klim = limiteVentArriere(entree, plafond, fw);
+  let t = "\u25B2 <b>Vent arri\u00e8re " + w + " kt</b> \u2014 v\u00e9rifier la limite de vent arri\u00e8re de l'avion "
+        + "(section Limitations du manuel de vol).";
+  if(w > klim){
+    t += "<br>Dans ces conditions l'abaque n'est gradu\u00e9e que jusqu'\u00e0 <b>"
+       + String(klim).replace(".", ",")
+       + " kt</b> de vent arri\u00e8re : au-del\u00e0, la valeur est extrapol\u00e9e et non lue sur le graphique.";
+  }
+  return t;
+}
+function afficheAvertAbaque(id, texte){
+  const e = document.getElementById(id);
+  if(!e) return;
+  e.innerHTML = texte;
+  e.style.display = texte ? "block" : "none";
+}
+
 function computeAtt(){
   if(!document.getElementById("att-temp")) return; // onglet pas encore rendu
   const t  = +document.getElementById("att-temp").value;
@@ -6371,6 +6460,8 @@ function computeAtt(){
              ? Math.round(d50_base * cf / 5) * 5
              : descente + roul;
 
+  // Plafond du cadre de l'abaque d'atterrissage : 1000 m sur les quatre panneaux
+  afficheAvertAbaque("att-abqWarn", texteVentArriere(base*mf, 1000, wF_att, w, WD_ATT));
   document.getElementById("att-res50").textContent   = d50;
   document.getElementById("att-resRoul").textContent = roul;
   window._att_auto_d50  = d50;
@@ -6426,6 +6517,18 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   const x50  = x50_a(CW);
   const x0ft = x0_a(CW);
 
+  // Tout le trace est confine au cadre de l'abaque. Au-dela du plafond de
+  // 1000 m il n'y a plus de graduation : une ligne qui continuerait au-dessus
+  // du cadre donnerait a une extrapolation l'apparence d'une lecture.
+  const PLAFOND_ATT = 1000;
+  const yPlafond  = rpy_a(PLAFOND_ATT, CW);
+  const horsCadre = apresV > PLAFOND_ATT;
+  const xG = tpx_a(-30, CW);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(xG-2, yPlafond, x0ft-xG+4, y_in-yPlafond+2);
+  ctx.clip();
+
   // ── Reperes d'abscisse : fins et pointilles, ils ne font pas partie de la
   //    construction mais indiquent la valeur entree dans chaque panneau ──
   ctx.save();
@@ -6454,6 +6557,7 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   ctx.lineTo(x50, rpy_a(apresV,CW));              // transfert vers le panneau obstacle
   ctx.lineTo(x0ft, rpy_a(roulNomo,CW));           // parallele a la famille imprimee
   ctx.stroke();
+  ctx.restore();                                   // fin du confinement au cadre
 
   // ── Etiquettes, avec un halo blanc pour rester lisibles par-dessus les
   //    graduations imprimees ──────────────────────────────────────────────
@@ -6468,22 +6572,32 @@ function drawAtt(t,a,m,w,wd,d50,roul){
     ctx.fillText(txt, x, y);
   };
 
-  // Valeurs entrees, posees juste au-dessus de l'axe, a l'interieur du cadre
-  texte(`${t} °C`,  xT, y_in-6, "center");
-  texte(`${m} kg`,  xM, y_in-6, "center");
-  texte(`${w} kt`,  xW, y_in-6, "center");
+  // Valeurs entrees, posees juste au-dessus de l'axe. On les recentre si elles
+  // depassent de leur panneau : a 40 degC et 750 kg, les deux se chevauchaient.
+  const borne = (x,a,b2) => Math.max(a, Math.min(b2, x));
+  const demi = (txt) => txt.length * fs * 0.3;
+  texte(`${t} °C`, borne(xT, xG+demi(`${t} °C`), tpx_a(40,CW)-demi(`${t} °C`)), y_in-6, "center");
+  texte(`${m} kg`, borne(xM, x750+demi(`${m} kg`), mpx_a(550,CW)-demi(`${m} kg`)), y_in-6, "center");
+  texte(`${w} kt`, borne(xW, x0kt+demi(`${w} kt`), wfpx_a(20,CW)-demi(`${w} kt`)), y_in-6, "center");
 
   // Lectures sur les deux axes du panneau obstacle
   const cf = PS_ATT[PT_ATT].r;
   const y50n = rpy_a(apresV,CW), y0n = rpy_a(roulNomo,CW);
   [[x50,y50n],[x0ft,y0n]].forEach(([px,py])=>{
+    if(py < yPlafond) return;                      // pastille hors cadre : non dessinee
     ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2);
     ctx.fillStyle=RED; ctx.fill();
     ctx.strokeStyle="white"; ctx.lineWidth=2; ctx.stroke();
   });
   // a gauche des pastilles : la colonne de droite porte deja les graduations
-  texte(Math.round(apresV/5)*5 + " m",    x50 - r - 6, y50n - r, "right");
-  texte(Math.round(roulNomo/5)*5 + " m",  x0ft - r - 6, y0n + fs, "right");
+  texte(Math.round(apresV/5)*5 + " m",   x50 - r - 6, Math.max(y50n - r, yPlafond + fs), "right");
+  texte(Math.round(roulNomo/5)*5 + " m", x0ft - r - 6, Math.max(y0n + fs, yPlafond + fs), "right");
+
+  // Lecture au-dessus du plafond du cadre : le dire, au lieu de laisser croire
+  // que la valeur a ete lue sur le graphique.
+  if(horsCadre){
+    texte("hors abaque — valeur extrapolée", x50 - r - 6, yPlafond + fs*2.2, "right", Math.round(fs*0.8));
+  }
 
   // ── Correction de piste : c'est une NOTE du manuel, pas une lecture de
   //    l'abaque. Le trace reste celui du nomogramme (piste dure seche) et la
@@ -10293,6 +10407,24 @@ body {
 .tab-body .rl { font-size: 9px; color: #718096; }
 .tab-body .rv { font-size: 18px; font-weight: 800; color: #16213e; }
 .tab-body .ru { font-size: 9px; color: #718096; }
+/* Encart « hors abaque » : il est repris du DOM par le clone de l'onglet,
+   mais la feuille de style de l'export est independante de celle de l'app.
+   Sans cette regle il s'imprimait en texte noir ordinaire, noye dans la page. */
+.tab-body .abq-warn {
+  background: #fffbeb;
+  border: 1px solid #d69e2e;
+  border-left: 3px solid #d69e2e;
+  border-radius: 4px;
+  padding: 4px 7px;
+  margin: 5px 0;
+  font-size: 8px;
+  line-height: 1.45;
+  color: #744210;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.tab-body .abq-warn b { color: #975a16; }
+
 .tab-body .det-row {
   display: flex; gap: 8px; font-size: 9px;
   color: #718096; flex-wrap: wrap; margin-top: 3px;
@@ -10484,9 +10616,19 @@ function mF(m){return L([[550,.625],[575,.672],[600,.719],[625,.765],[650,.814],
 // l'atterrissage sont identiques : 0,888 / 0,775 / 0,686 / 0,623 a 5, 10, 15 et
 // 20 kt sur les deux abaques. Vent arriere INCHANGE (courbes en pointilles non
 // relevables au pixel) — a verifier sur le manuel papier.
+// Vent ARRIERE, desormais MESURE. Les traits de l'abaque sont pointilles mais
+// DROITS (residu < 2,4 px sur 80 a 140 points, courbure negligeable), ce qui
+// rend la majoration LINEAIRE en vitesse : f = 1 + 0,0358 x kt. Les neuf
+// droites exploitables des deux abaques donnent 0,0358 +/- 0,0008 par noeud,
+// et les deux panneaux concordent (1,358 et 1,356 a 10 kt) comme ils le
+// faisaient deja pour le vent de face.
+// ATTENTION : la penalite DIMINUE par rapport a l'ancienne table inventee
+// (2,25 a 20 kt). Au-dela d'une dizaine de noeuds les droites sortent du
+// cadre : la valeur est alors le prolongement de la droite, et c'est de toute
+// facon au-dela de la limite de vent arriere de l'avion.
 function wF(k,d){
   if(d==="face")return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
-  return L([[0,1.0],[2,1.08],[4,1.17],[6,1.27],[8,1.38],[10,1.50],[12,1.63],[14,1.77],[16,1.92],[18,2.08],[20,2.25]],k);
+  return L([[0,1.0],[2,1.072],[4,1.143],[6,1.215],[8,1.286],[10,1.358],[12,1.430],[14,1.501],[16,1.573],[18,1.644],[20,1.716]],k);
 }
 // Panneau obstacle du decollage : distance a 50 ft en fonction du roulement.
 // MESURE sur les 14 droites imprimees, qui donnent un rapport constant de
@@ -10564,7 +10706,18 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
   const x0ft    = 1076;                // bord gauche du panneau obstacle
   const x50ft   = 1209;                // bord droit (50 ft)
 
+  // Confinement au cadre. Les panneaux 1 a 3 sont gradues jusqu'a 700 m sur
+  // l'axe roulement, le panneau obstacle jusqu'a 1000 m : deux plafonds, donc
+  // deux rectangles. Au-dela il n'y a plus de graduation, et une ligne qui
+  // continuerait donnerait a une extrapolation l'apparence d'une lecture.
+  const yPlaf13 = rpy(700, CW), yPlaf5 = d5py(1000, CW);
+  const horsCadre = (idx3 > 700) || (d50 > 1000);
+  const xG = tpx(-30, CW);
   ctx.save();
+  ctx.beginPath();
+  ctx.rect(xG-2, yPlaf13, x0ft-xG+4, y_axe-yPlaf13+2);
+  ctx.rect(x0ft-2, yPlaf5, x50ft-x0ft+6, y_axe-yPlaf5+2);
+  ctx.clip();
 
   // Reperes d'abscisse : fins et pointilles, ils ne font pas partie de la
   // construction mais rappellent la valeur entree dans chaque panneau.
@@ -10594,11 +10747,13 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
   ctx.stroke();
 
   // Pastilles sur les deux lectures : roulement a 0 ft, distance a 50 ft
-  [[x0ft, rpy(idx3,CW)], [x50ft, d5py(d50,CW)]].forEach(([px,py])=>{
+  [[x0ft, rpy(idx3,CW), yPlaf13], [x50ft, d5py(d50,CW), yPlaf5]].forEach(([px,py,plaf])=>{
+    if(py < plaf) return;                          // pastille hors cadre : non dessinee
     ctx.beginPath(); ctx.arc(px,py,r,0,2*Math.PI);
     ctx.fillStyle=RED; ctx.fill();
     ctx.strokeStyle=WHITE; ctx.lineWidth=Math.max(2,lw); ctx.stroke();
   });
+  ctx.restore();                                   // fin du confinement au cadre
 
   // ── Etiquettes, halo blanc pour rester lisibles sur les graduations ─────
   const fs=Math.max(10, Math.round(CW/90));
@@ -10609,11 +10764,19 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
     ctx.strokeText(txt,x,y);
     ctx.fillStyle="rgba(200,20,20,.95)"; ctx.fillText(txt,x,y);
   };
-  texte(`${t} °C`, pt1x, y_axe-6, "center");
-  texte(`${m} kg`, pt2x, y_axe-6, "center");
-  texte(`${w} kt${wd==="arr"?" arr.":""}`, pt3x, y_axe-6, "center");
-  texte(`${Math.round(idx3/5)*5} m`, x0ft-r-5, rpy(idx3,CW)+fs, "right");
-  texte(`${Math.round(d50/5)*5} m`,  x50ft+r+5, d5py(d50,CW)-r, "left");
+  // Recentrees si elles depassent de leur panneau : a 40 degC et 750 kg, les
+  // deux premieres se chevauchaient.
+  const borne = (x,a2,b2) => Math.max(a2, Math.min(b2, x));
+  const demi = (txt) => txt.length * fs * 0.3;
+  const eT = `${t} °C`, eM = `${m} kg`, eW = `${w} kt${wd==="arr"?" arr.":""}`;
+  texte(eT, borne(pt1x, xG+demi(eT), tpx(40,CW)-demi(eT)), y_axe-6, "center");
+  texte(eM, borne(pt2x, x750+demi(eM), mpx(550,CW)-demi(eM)), y_axe-6, "center");
+  texte(eW, borne(pt3x, x0kt+demi(eW), wfpx(20,CW)-demi(eW)), y_axe-6, "center");
+  texte(`${Math.round(idx3/5)*5} m`, x0ft-r-5, Math.max(rpy(idx3,CW)+fs, yPlaf13+fs), "right");
+  texte(`${Math.round(d50/5)*5} m`,  x50ft+r+5, Math.max(d5py(d50,CW)-r, yPlaf5+fs), "left");
+  if(horsCadre){
+    texte("hors abaque — valeur extrapolée", x0ft-r-5, yPlaf13+fs*2.2, "right", Math.round(fs*0.8));
+  }
 
   // Correction de piste : c'est une NOTE du manuel, pas une lecture de
   // l'abaque. Le trace reste celui du nomogramme (piste dure seche).
@@ -11024,6 +11187,8 @@ function compute(){
                   : roul + descente;
   const isa =Math.round(t-ISA(a));
 
+  // Plafond du cadre : 700 m sur l'axe roulement, qui porte les panneaux 1 a 3
+  afficheAvertAbaque("abqWarn", texteVentArriere(idx1*mf, 700, wF, w, WD));
   document.getElementById("resRoul").textContent=roul;
   document.getElementById("res50").textContent=d50;
   document.getElementById("detISA").textContent=(isa>=0?"+":"")+isa+"°C";
@@ -12488,7 +12653,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-03';
+const APP_VERSION = '12-26-11';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
@@ -13153,7 +13318,7 @@ function playStartAiracIntro() {
     lbl.dataset.airacIntroDone = '1';
     if (btn) btn.classList.add('intro');
     lbl.classList.add('bsl');
-    lbl.innerHTML = '<span>XML AIRAC 11/26</span>';
+    lbl.innerHTML = '<span>XML AIRAC 13/26</span>';
     setTimeout(function () {
       if (btn) btn.classList.remove('intro');
       lbl.classList.remove('bsl');
