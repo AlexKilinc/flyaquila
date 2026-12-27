@@ -547,6 +547,20 @@ body::before{
    texte se decentrerait. La barre reste a la meme place. */
 .res-box.filet{ padding-left:10px !important; }
 
+/* ===== FILET D'ACCENT SUPERIEUR =====
+   Meme principe, applique cette fois en haut d'une boite. Le border-top
+   d'origine epousait les coins arrondis : en y arrivant il s'incurvait et
+   s'achevait en pointe. La barre est ici un element independant, donc droite,
+   a vraies extremites arrondies, rentree de 8 px a chaque bout pour qu'elles
+   se voient. Le padding haut remplace exactement la bordure supprimee
+   (3 px de bordure + 12 px de padding), si bien que la boite garde sa hauteur
+   et le libelle sa position. */
+.filet-haut{ position:relative; padding-top:15px !important; }
+.filet-haut::before{
+  content:''; position:absolute; top:5px; left:8px; right:8px;
+  height:4px; border-radius:4px; background:var(--filet,#cbd5e0);
+}
+
 .card h3{
   font-size:11px;color:#e94560;font-weight:700;
   text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;
@@ -2677,12 +2691,12 @@ canvas{display:block;max-width:100%;}
               Au départ <span id="badge-dep" class="badge" style="font-size:11px;">—</span>
             </div>
             <div class="res-grid">
-              <div class="res-box" id="rb-masse-dep" style="border-top:3px solid #3182ce;">
+              <div class="res-box filet-haut" id="rb-masse-dep" style="--filet:#3182ce;">
                 <div class="rl">Masse départ</div>
                 <div class="rv" id="rv-masse-dep" style="color:#3182ce;">—</div>
                 <div class="ru">kg</div>
               </div>
-              <div class="res-box" id="rb-cg-dep" style="border-top:3px solid #3182ce;">
+              <div class="res-box filet-haut" id="rb-cg-dep" style="--filet:#3182ce;">
                 <div class="rl">CG départ</div>
                 <div class="rv" id="rv-cg-dep" style="color:#3182ce;">—</div>
                 <div class="ru">mm</div>
@@ -2692,18 +2706,18 @@ canvas{display:block;max-width:100%;}
 
           <!-- Arrivée -->
           <div>
-            <div style="font-size:10px;font-weight:700;color:#805ad5;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+            <div style="font-size:10px;font-weight:700;color:#e94560;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
               À l'arrivée <span id="badge-arr" class="badge" style="font-size:11px;">—</span>
             </div>
             <div class="res-grid">
-              <div class="res-box" id="rb-masse-arr" style="border-top:3px solid #805ad5;">
+              <div class="res-box filet-haut" id="rb-masse-arr" style="--filet:#e94560;">
                 <div class="rl">Masse arrivée</div>
-                <div class="rv" id="rv-masse-arr" style="color:#805ad5;">—</div>
+                <div class="rv" id="rv-masse-arr" style="color:#e94560;">—</div>
                 <div class="ru">kg</div>
               </div>
-              <div class="res-box" id="rb-cg-arr" style="border-top:3px solid #805ad5;">
+              <div class="res-box filet-haut" id="rb-cg-arr" style="--filet:#e94560;">
                 <div class="rl">CG arrivée</div>
-                <div class="rv" id="rv-cg-arr" style="color:#805ad5;">—</div>
+                <div class="rv" id="rv-cg-arr" style="color:#e94560;">—</div>
                 <div class="ru">mm</div>
               </div>
             </div>
@@ -5571,14 +5585,16 @@ function updateCentrage(){
     const elb=document.getElementById(ib);
     if(elv) elv.textContent=(typeof val==='number'&&!Number.isInteger(val)&&Math.abs(val)<1000)?val.toFixed(2):Math.round(val);
     if(elb){
-      elb.className='res-box '+(ok?'ok':'error');
-      elb.style.borderTop='3px solid '+(color||'#3182ce');
+      /* className remplace toute la liste : filet-haut doit y rester, sinon
+         la barre disparaitrait au premier calcul. */
+      elb.className='res-box filet-haut '+(ok?'ok':'error');
+      elb.style.setProperty('--filet',color||'#3182ce');
     }
   };
   setBox('rb-masse-dep','rv-masse-dep',mDep,   mDep<=MTOW,                        '#3182ce');
   setBox('rb-cg-dep',   'rv-cg-dep',   cgDep,  cgDep>=CG_MIN&&cgDep<=CG_MAX,      '#3182ce');
-  setBox('rb-masse-arr','rv-masse-arr',mArr,   mArr<=MTOW,                         '#805ad5');
-  setBox('rb-cg-arr',   'rv-cg-arr',   cgArr,  cgArr>=CG_MIN&&cgArr<=CG_MAX,       '#805ad5');
+  setBox('rb-masse-arr','rv-masse-arr',mArr,   mArr<=MTOW,                         '#e94560');
+  setBox('rb-cg-arr',   'rv-cg-arr',   cgArr,  cgArr>=CG_MIN&&cgArr<=CG_MAX,       '#e94560');
   const depOk=mDep<=MTOW&&cgDep>=CG_MIN&&cgDep<=CG_MAX;
   const arrOk=mArr<=MTOW&&cgArr>=CG_MIN&&cgArr<=CG_MAX;
   const bd=document.getElementById('badge-dep'),ba=document.getElementById('badge-arr');
@@ -5599,7 +5615,7 @@ function drawCentrage(momDep,mDep,momArr,mArr,res){
   const ctx=cv.getContext('2d');
   ctx.drawImage(CENTRAGE_IMG,0,0,cv.width,cv.height);
   const pts=[
-    {x:cx(momDep,scale),y:cy(mDep,scale),col:'#2ecc71',lbl:'Depart'},
+    {x:cx(momDep,scale),y:cy(mDep,scale),col:'#3182ce',lbl:'Depart'},
     {x:cx(momArr,scale),y:cy(mArr,scale),col:'#e94560',lbl:'Arrivee'},
   ];
   ctx.strokeStyle='rgba(255,200,0,.7)';ctx.lineWidth=2;ctx.setLineDash([6,4]);
@@ -5630,7 +5646,7 @@ function _roundRect(ctx,x,y,w,h,r){
 function drawCentrageOverlay(ctx,cv,pts,mDep,mArr,res){
   const F_TIT='bold 13px Arial', F_VAL='bold 21px Arial', F_ST='bold 12px Arial';
   const items=[
-    {p:pts[0],tit:'DÉPART', val:Math.round(mDep)+' kg  ·  '+Math.round(res.cgDep)+' mm', ok:res.depOk, col:'#2f855a'},
+    {p:pts[0],tit:'DÉPART', val:Math.round(mDep)+' kg  ·  '+Math.round(res.cgDep)+' mm', ok:res.depOk, col:'#3182ce'},
     {p:pts[1],tit:'ARRIVÉE',val:Math.round(mArr)+' kg  ·  '+Math.round(res.cgArr)+' mm', ok:res.arrOk, col:'#c53030'}
   ];
   const boxes=[];
@@ -10110,8 +10126,8 @@ function printPreparation() {
             Verdict : <strong style="color:${badgeDep.includes('OK')?'#38a169':'#e53e3e'};">${badgeDep}</strong>
           </div>
         </div>
-        <div style="background:#faf5ff;border:1px solid #d6bcfa;border-radius:4px;padding:3px 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-          <div style="font-size:6px;font-weight:700;color:#805ad5;text-transform:uppercase;margin-bottom:1px;">Résultats Arrivée</div>
+        <div style="background:#fff5f5;border:1px solid #feb2b2;border-radius:4px;padding:3px 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+          <div style="font-size:6px;font-weight:700;color:#e94560;text-transform:uppercase;margin-bottom:1px;">Résultats Arrivée</div>
           <div style="color:#16213e;line-height:1.4;">
             Masse : <strong>${masseArr} kg</strong> · CG : <strong>${cgArr} mm</strong><br>
             Verdict : <strong style="color:${badgeArr.includes('OK')?'#38a169':'#e53e3e'};">${badgeArr}</strong>
@@ -10448,6 +10464,13 @@ body {
 }
 /* Boites a contenu centre : padding d'origine conserve. */
 .tab-body .res-box.filet { padding-left: 8px !important; }
+/* Filet superieur : meme piege, et meme geometrie reduite. */
+.tab-body .filet-haut { position: relative; padding-top: 8px !important; }
+.tab-body .filet-haut::before {
+  content: ''; position: absolute; top: 3px; left: 6px; right: 6px;
+  height: 3px; border-radius: 3px; background: var(--filet, #cbd5e0);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
 
 /* Encart « hors abaque » : il est repris du DOM par le clone de l'onglet,
    mais la feuille de style de l'export est independante de celle de l'app.
@@ -12695,7 +12718,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-13';
+const APP_VERSION = '12-26-15';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
