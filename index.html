@@ -10629,9 +10629,55 @@ body {
 }
 /* Boites a contenu centre : padding d'origine conserve. */
 .tab-body .res-box.filet { padding-left: 8px !important; }
-/* Le memo de centrage est un rappel permanent, pas une donnee du vol :
-   il reste a l'ecran et n'alourdit pas le document imprime. */
-.tab-body #card-memo-centrage { display: none; }
+/* Memo de centrage. La feuille de style de l'export etant independante de
+   celle de l'application, toute sa mise en forme doit etre redite ici, sans
+   quoi le tableau s'imprimerait brut. Geometrie reduite, comme le reste de
+   l'export, et print-color-adjust sur chaque fond teinte : sans lui le
+   navigateur les supprime a l'impression et les deux colonnes deviennent
+   indiscernables. */
+.tab-body #card-memo-centrage .memo-intro{
+  font-size:8px; color:#4a5568; line-height:1.4; margin-bottom:5px;
+}
+.tab-body .memo-cg{ width:100%; border-collapse:collapse; font-size:7.5px; table-layout:fixed; }
+.tab-body .memo-cg th,.tab-body .memo-cg td{ padding:3px 4px; vertical-align:top; text-align:left; }
+.tab-body .memo-cg thead th{
+  font-size:7px; text-transform:uppercase; letter-spacing:.3px;
+  border-bottom:1.5px solid #e2e8f0; padding-bottom:3px;
+}
+.tab-body .memo-cg thead th span{
+  display:block; font-size:6.5px; font-weight:600; letter-spacing:0;
+  text-transform:none; opacity:.75;
+}
+.tab-body .memo-cg tbody th{
+  width:27%; font-weight:600; color:#1a1a2e; font-size:7.5px;
+  border-bottom:1px solid #edf2f7;
+}
+.tab-body .memo-cg tbody td{ border-bottom:1px solid #edf2f7; }
+.tab-body .memo-cg tbody tr:last-child th,
+.tab-body .memo-cg tbody tr:last-child td{ border-bottom:none; }
+.tab-body .memo-cg td b{ display:block; font-weight:800; font-size:7.5px; }
+.tab-body .memo-cg td span{ display:block; color:#718096; font-size:6.5px; line-height:1.3; }
+.tab-body .memo-cg .av{
+  background:#eef1f7; -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.tab-body .memo-cg .ar{
+  background:#fff5f5; -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.tab-body .memo-cg thead .av,.tab-body .memo-cg td.av b{ color:#16213e; }
+.tab-body .memo-cg thead .ar,.tab-body .memo-cg td.ar b{ color:#e94560; }
+.tab-body .memo-cg thead .av{ border-bottom-color:#16213e; }
+.tab-body .memo-cg thead .ar{ border-bottom-color:#e94560; }
+.tab-body #card-memo-centrage .memo-garde{
+  margin-top:5px; padding:4px 6px 4px 11px; background:#f2f4f8; border-radius:4px;
+  font-size:7px; color:#2d3748; line-height:1.35; position:relative;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.tab-body #card-memo-centrage .memo-garde::before{
+  content:''; position:absolute; left:4px; top:4px; bottom:4px;
+  width:3px; border-radius:3px; background:#e94560;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.tab-body #card-memo-centrage .memo-garde strong{ color:#1a1a2e; }
 /* Filet superieur : meme piege, et meme geometrie reduite. */
 .tab-body .filet-haut { position: relative; padding-top: 8px !important; }
 .tab-body .filet-haut::before {
@@ -12886,7 +12932,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-21';
+const APP_VERSION = '12-26-22';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
