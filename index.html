@@ -123,6 +123,10 @@ body::before{
   /* Mode app iOS : le bandeau bleu marine s'étend sous la barre d'état */
   padding-top:calc(8px + env(safe-area-inset-top, 0px));
 }
+/* Logo de l'application, a gauche du mot AQUILA. C'est l'image du favicon,
+   reprise telle quelle : aucune ressource supplementaire n'est chargee et le
+   rendu reste identique hors ligne. */
+.logo-icone{width:28px;height:28px;flex-shrink:0;display:block;border-radius:7px;}
 .logo-tag{background:#e94560;color:white;font-weight:900;font-size:13px;
   padding:3px 9px;border-radius:5px;letter-spacing:1px;flex-shrink:0;}
 /* Variante 2 lignes : AQUILA / AT01 empilés */
@@ -215,7 +219,10 @@ body::before{
      congés de base et le contour de la languette, un seul et même trait de
      2 px, de teinte et d'épaisseur constantes. */
   background:#fff linear-gradient(#e94560,#e94560) no-repeat 0 100%/100% 2px;
-  padding:0 8px;display:flex;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  /* 5 px au-dessus : sans cela le contour rouge de la languette active venait
+     toucher le bandeau bleu marine. Le padding bas reste nul, pour que la
+     ligne rouge du fond demeure au ras des languettes. */
+  padding:5px 8px 0;display:flex;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;
   scrollbar-width:none;
 }
 #tabs::-webkit-scrollbar{display:none;}
@@ -355,7 +362,7 @@ body::before{
     overflow-x:auto;
     -webkit-overflow-scrolling:touch;
     scroll-behavior:smooth;
-    padding:0 8px;
+    padding:5px 8px 0;   /* meme respiration qu'au bureau */
     scrollbar-width:none;
   }
   #tabs::-webkit-scrollbar{ display:none; }
@@ -742,6 +749,48 @@ canvas{display:block;max-width:100%;}
 #centrage-right > #centrage-canvas-wrap > canvas{margin-left:auto;margin-right:auto;}
 /* Pas assez de largeur pour deux colonnes : les résultats passent sous l'abaque */
 @media(max-width:1200px){ #centrage-right{grid-template-columns:1fr;} }
+
+/* ===== MEMO CENTRAGE =====
+   Tableau de rappel des effets du centrage. Les deux colonnes sont teintees
+   d'ocre et de sarcelle, et non de bleu et de rouge-rose : dans cet onglet
+   ces deux-la designent deja le depart et l'arrivee, et les reemployer pour
+   l'avant et l'arriere preterait a confusion. */
+#card-memo-centrage .memo-intro{
+  font-size:11.5px;color:#4a5568;line-height:1.5;margin-bottom:10px;
+}
+.memo-cg{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;}
+.memo-cg th,.memo-cg td{padding:6px 7px;vertical-align:top;text-align:left;}
+.memo-cg thead th{
+  font-size:10px;text-transform:uppercase;letter-spacing:.4px;
+  border-bottom:2px solid #e2e8f0;padding-bottom:5px;
+}
+.memo-cg thead th span{
+  display:block;font-size:9px;font-weight:600;letter-spacing:0;
+  text-transform:none;opacity:.75;margin-top:1px;
+}
+.memo-cg tbody th{
+  width:27%;font-weight:600;color:#1a1a2e;font-size:10.5px;
+  border-bottom:1px solid #edf2f7;
+}
+.memo-cg tbody td{border-bottom:1px solid #edf2f7;}
+.memo-cg tbody tr:last-child th,.memo-cg tbody tr:last-child td{border-bottom:none;}
+.memo-cg td b{display:block;font-weight:800;font-size:11px;}
+.memo-cg td span{display:block;color:#718096;font-size:9.5px;line-height:1.35;margin-top:1px;}
+.memo-cg .av{background:#fffaf0;}
+.memo-cg .ar{background:#e6fffa;}
+.memo-cg thead .av,.memo-cg td.av b{color:#b7791f;}
+.memo-cg thead .ar,.memo-cg td.ar b{color:#2c7a7b;}
+#card-memo-centrage .memo-garde{
+  margin-top:10px;padding:8px 10px;background:#fffaf0;border-radius:6px;
+  font-size:10.5px;color:#744210;line-height:1.45;
+}
+@media (max-width:480px){
+  .memo-cg{font-size:10px;}
+  .memo-cg th,.memo-cg td{padding:5px 4px;}
+  .memo-cg tbody th{width:24%;font-size:9.5px;}
+  .memo-cg td b{font-size:10px;}
+  .memo-cg td span{font-size:9px;}
+}
 
 /* ===== RÉSULTATS CENTRAGE — unifié avec res-box ===== */
 .result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;}
@@ -2220,14 +2269,18 @@ canvas{display:block;max-width:100%;}
 
 <!-- BANDEAU BLEU MARINE -->
 <div id="header">
+  <img class="logo-icone" src="data:image/png;base64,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" alt="" width="28" height="28">
   <span class="logo-tag">AQUILA</span>
   <div id="header-title">
     <h1>App</h1>
   </div>
-  <div id="header-airac" title="Origine des données aérodromes / AIRAC utilisées">
-    <span class="airac-label">DONNÉES</span><span class="airac-val">XML AIRAC 13/26</span>
-  </div>
   <div id="header-right">
+    <!-- Le cartouche AIRAC est passe dans le groupe de droite, juste avant
+         l'avertissement CDB. Sur mobile il reste masque par #header-airac
+         {display:none}, que ce deplacement ne change pas. -->
+    <div id="header-airac" title="Origine des données aérodromes / AIRAC utilisées">
+      <span class="airac-label">DONNÉES</span><span class="airac-val">XML AIRAC 13/26</span>
+    </div>
     <div id="header-warn" onclick="showCdbWarning()" title="Le CDB est responsable de ses calculs — Manuel de Vol">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       <span class="header-warn-text"><span class="header-warn-marquee"><strong>Le CDB est responsable de ses calculs</strong> <span class="header-warn-sub" style="color:#a0aec0;font-size:9px;">· Manuel de Vol</span></span></span>
@@ -2699,6 +2752,57 @@ canvas{display:block;max-width:100%;}
           </label>
           <input type="range" id="sl-ess-arr" min="0" max="109" value="20" step="1"
             oninput="this._userEdited=true;setEssMode('arr','manuel');updateCentrage()"></div>
+      </div>
+      <div class="card" id="card-memo-centrage">
+        <h3>Mémo — effets du centrage</h3>
+        <p class="memo-intro">
+          L'empennage horizontal exerce une <strong>déportance</strong> que l'aile doit
+          compenser en plus du poids. Plus le centre de gravité est avant, plus son bras
+          de levier est long et plus cette déportance est forte : c'est de là que
+          découlent tous les effets ci-dessous.
+        </p>
+        <table class="memo-cg">
+          <thead>
+            <tr>
+              <th></th>
+              <th class="av">Centrage avant<span>nez lourd</span></th>
+              <th class="ar">Centrage arrière<span>queue lourde</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Vitesse de décrochage</th>
+              <td class="av"><b>↑ plus élevée</b><span>l'aile porte plus que le poids</span></td>
+              <td class="ar"><b>↓ plus basse</b><span>déportance réduite</span></td>
+            </tr>
+            <tr>
+              <th>Stabilité en tangage</th>
+              <td class="av"><b>↑ renforcée</b><span>retour spontané à l'assiette</span></td>
+              <td class="ar"><b>↓ réduite</b><span>tend vers la neutralité</span></td>
+            </tr>
+            <tr>
+              <th>Maniabilité</th>
+              <td class="av"><b>↓ lourde</b><span>manche dur, réponse molle</span></td>
+              <td class="ar"><b>↑ vive</b><span>manche léger, risque de surpilotage</span></td>
+            </tr>
+            <tr>
+              <th>Rotation au décollage</th>
+              <td class="av"><b>plus tardive</b><span>effort accru, roulement allongé</span></td>
+              <td class="ar"><b>plus précoce</b><span>risque de sur-rotation</span></td>
+            </tr>
+            <tr>
+              <th>Consommation</th>
+              <td class="av"><b>↑ augmentée</b><span>traînée d'équilibrage accrue</span></td>
+              <td class="ar"><b>↓ réduite</b><span>meilleure finesse en croisière</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memo-garde">
+          Ces tendances ne valent qu'<strong>à l'intérieur du domaine</strong>. Au-delà de
+          la limite arrière, la sortie de décrochage ou de vrille peut devenir impossible ;
+          au-delà de la limite avant, l'autorité en profondeur peut manquer à l'arrondi.
+          Les limites de l'AT01 font foi : <strong>427–523 mm</strong>, MTOW 750 kg.
+        </div>
       </div>
     </div>
     <!-- Colonne droite : abaque de centrage + résultats à sa droite -->
@@ -10486,6 +10590,9 @@ body {
 }
 /* Boites a contenu centre : padding d'origine conserve. */
 .tab-body .res-box.filet { padding-left: 8px !important; }
+/* Le memo de centrage est un rappel permanent, pas une donnee du vol :
+   il reste a l'ecran et n'alourdit pas le document imprime. */
+.tab-body #card-memo-centrage { display: none; }
 /* Filet superieur : meme piege, et meme geometrie reduite. */
 .tab-body .filet-haut { position: relative; padding-top: 8px !important; }
 .tab-body .filet-haut::before {
@@ -12740,7 +12847,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-16';
+const APP_VERSION = '12-26-18';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
