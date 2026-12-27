@@ -6651,13 +6651,20 @@ function computeAtt(){
   // Distance de base (piste dure sèche) puis corrections masse/vent
   const base = bR_att(t,a);
   const d50_base  = Math.round(base * mf * wf / 5) * 5;  // distance 50ft sur piste dure sèche
-  // Rapport roulement / distance 50 ft : 0,444, MESURE sur les 11 droites du
-  // panneau obstacle (0,436 a 0,446, ecart a la corde < 1,3 m). L'ancienne
-  // valeur 0,461 venait de la legende de l'exemple du manuel (175/380), dont
-  // la ligne est interpolee ENTRE deux droites imprimees — ce que le cartouche
-  // « Ne pas utiliser de valeurs intermediaires » interdit. C'est ce decalage
-  // de pente qui faisait couper la famille au trace rouge.
-  const roul_base = Math.round(d50_base * 0.444 / 5) * 5;
+  // Rapport roulement / distance 50 ft : 0,4254. RELEVE en suivant au pixel,
+  // une a une, les 11 droites du panneau obstacle de l'image embarquee, puis en
+  // regressant leurs extremites : yDroite = 0,42536 x yGauche + 655,69, residu
+  // maximal 0,56 px. Le faisceau est donc un pinceau a rapport constant, et la
+  // pente de cette regression EST le rapport cherche, quelle que soit la
+  // calibration verticale. Celle-ci s'en trouve au passage confirmee : la
+  // regression place le zero des deux axes a y = 1141 px, contre 1139 retenu
+  // dans CAL_ATT.
+  // Les deux valeurs precedentes etaient fausses. 0,461 venait de la legende de
+  // l'exemple du manuel (175/380), dont la ligne tracee sur l'image n'a pas la
+  // pente des droites imprimees ; 0,444 d'un releve trop grossier. Avec 0,444
+  // le trait rouge finissait ~8 px trop haut et traversait le faisceau au lieu
+  // de lui rester parallele.
+  const roul_base = Math.round(d50_base * 0.4254 / 5) * 5;
   const descente  = d50_base - roul_base;  // partie descente (50ft → toucher des roues)
   
   // Le manuel majore LA DISTANCE d'atterrissage, et non le seul roulement :
@@ -6715,7 +6722,7 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   const base   = bR_att(t,a);                 // sortie panneau 1 (750 kg, vent nul)
   const apresM = base * mF_att(m);            // sortie panneau 2
   const apresV = apresM * wF_att(w,wd);       // sortie panneau 3 = lecture a 50 ft
-  const roulNomo = apresV * 0.444;            // lecture a 0 ft, pente de la famille
+  const roulNomo = apresV * 0.4254;           // lecture a 0 ft, pente de la famille
 
   const y_in = Math.round(CA.g1_y_in*CW/IMG_W_ATT);   // bas des graphiques
   const xT   = tpx_a(t,CW);
@@ -7153,18 +7160,15 @@ function _dot(ctx, x, y, r, col) {
 }
 
 // Fonction inverse r50: distance 50ft -> roulement
+// Le panneau obstacle est un faisceau a rapport constant : l'inverse est une
+// simple division. L'ancienne table d'interpolation portait un TROISIEME
+// rapport (~1,89), incoherent avec r50() comme avec les droites imprimees ;
+// elle est remplacee par l'inverse exact de R50_RATIO, qui ne peut plus
+// diverger. Bornes conservees : le panneau ne va pas au-dela de 80..470 m de
+// roulement. (Fonction actuellement sans appelant, conservee pour le mode
+// manuel.)
 function r50_inv(d50) {
-  // r50 mappe roulement -> d50, on inverse par interpolation
-  const pts = [[80,155],[100,190],[120,225],[150,283],[180,340],[200,378],[240,450],[280,528],[320,608],[370,700],[420,795],[470,893]];
-  // Chercher dans pts ou D[i] <= d50 <= D[i+1]
-  for(let i=0;i<pts.length-1;i++){
-    if(d50>=pts[i][1]&&d50<=pts[i+1][1]){
-      const t=(d50-pts[i][1])/(pts[i+1][1]-pts[i][1]);
-      return pts[i][0]+t*(pts[i+1][0]-pts[i][0]);
-    }
-  }
-  if(d50<=pts[0][1]) return pts[0][0];
-  return pts[pts.length-1][0];
+  return Math.min(470, Math.max(80, d50 / R50_RATIO));
 }
 
 // ===== MODE MANUEL ATTERRISSAGE =====
@@ -7444,7 +7448,7 @@ function drawAttManual() {
     // P5 (roulement) sur x_0ft
     const d_roul = MA.p5_y !== null
       ? Math.max(0, Math.round((CA.rpy_0 - MA.p5_y/sc) / (CA.rpy_0-CA.rpy_1000) * 1000))
-      : Math.round(d_att * 0.444);   // pente de la famille imprimee, cf. computeAtt
+      : Math.round(d_att * 0.4254);  // pente de la famille imprimee, cf. computeAtt
     const pt5y = MA.p5_y !== null ? MA.p5_y : rpy_a(d_roul, CW);
 
     ctx.strokeStyle = act==='y_p5'?'#f6c90e':RED;
@@ -10910,11 +10914,18 @@ function wF(k,d){
   return L([[0,1.0],[2,1.072],[4,1.143],[6,1.215],[8,1.286],[10,1.358],[12,1.430],[14,1.501],[16,1.573],[18,1.644],[20,1.716]],k);
 }
 // Panneau obstacle du decollage : distance a 50 ft en fonction du roulement.
-// MESURE sur les 14 droites imprimees, qui donnent un rapport constant de
-// 1,795 (1,785 a 1,798). L'ancienne table suivait la legende de l'exemple du
-// manuel (450/240 = 1,875), dont la ligne est interpolee ENTRE deux droites —
-// ce que le cartouche « Do not use intermediate values » interdit.
-const R50_RATIO = 1.795;
+// Rapport 1,863. RELEVE en suivant au pixel, une a une, les 13 droites lisibles
+// du panneau sur l'image embarquee, puis en regressant leurs extremites :
+// y50ft = 1,85837 x y0ft - 658,55, residu maximal 1,00 px. Les rapports
+// individuels s'echelonnent de 1,8565 a 1,8708 — faisceau a rapport constant.
+// La regression place le zero des deux axes a y = 767 px, contre 766 retenu
+// dans CAL_DECO : la calibration verticale est donc bonne, seule la pente
+// etait fausse.
+// La valeur precedente, 1,795, venait d'un releve trop grossier et SOUS-ESTIMAIT
+// la distance de decollage de 3,8 % — le trait rouge passait visiblement sous
+// le faisceau imprime. L'exemple du manuel (450/240 = 1,875) confirme 1,863 a
+// la lecture pres, contrairement a celui de l'atterrissage.
+const R50_RATIO = 1.863;
 function r50(r){ return r * R50_RATIO; }
 function ISA(a){return 15-(a/1000)*1.98;}
 
@@ -12932,7 +12943,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-23';
+const APP_VERSION = '12-26-24';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
