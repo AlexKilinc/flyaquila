@@ -1009,10 +1009,32 @@ canvas{display:block;max-width:100%;}
   /* Uniquement les marges latérales : les marges haute et basse de la grille
      d'onglets (ci-dessus) doivent être conservées. */
   #tabs{padding-left:6px;padding-right:6px;}
-  .tab-btn{padding:9px 9px;font-size:11px;}
+  /* Marges laterales reduites de 9 a 3 px : la boite interieure de l'onglet
+     INACTIF est ainsi la meme que celle de l'actif (1 px de padding + 2 px de
+     bordure). Sans cela l'actif disposait de 12 px de plus, et lui seul
+     affichait son icone entiere. */
+  .tab-btn{padding:9px 3px;font-size:11px;}
+  /* Le libelle ne pouvant pas se couper (white-space:nowrap), tout manque de
+     place etait reporte sur le seul element compressible du bouton : l'icone,
+     qui tombait a 5 px sur les libelles longs — Masse & Centrage, Atterrissage,
+     Autonomie — et jusqu'a disparaitre en dessous de 375 px de large. On la fige.
+     La marge est en style en ligne sur le SVG, d'ou le !important. */
+  #tabs > .tab-btn > svg{ flex-shrink:0; margin-right:2px !important; }
 
   .tab-content{padding:10px 10px;}
   .card{padding:12px 10px;}
+}
+
+/* Ecrans etroits : une fois l'icone figee, c'est le libelle qui deborde. On le
+   reduit par paliers plutot que de laisser l'icone absorber le manque. */
+@media(max-width:374px){
+  #tabs > .tab-btn{ font-size:10px; letter-spacing:-.1px; }
+}
+@media(max-width:339px){
+  #tabs > .tab-btn{ font-size:9px; }
+  #tabs > .tab-btn > svg{ width:13px !important; height:13px !important; }
+}
+@media(max-width:480px){
 
   .res-box .rv{font-size:22px;}
 
@@ -12718,7 +12740,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-15';
+const APP_VERSION = '12-26-16';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
