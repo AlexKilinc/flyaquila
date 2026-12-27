@@ -211,8 +211,10 @@ body::before{
   /* La ligne du bas est dessinée en fond (et non en bordure) : la barre ayant
      overflow-x:auto, une bordure rognerait l'onglet actif et resterait visible
      sous lui. En fond, la languette la recouvre et l'onglet se raccorde au
-     document. */
-  background:#fff linear-gradient(#d5dce6,#d5dce6) no-repeat 0 100%/100% 2px;
+     document. Elle court sur toute la largeur de la page et forme, avec les
+     congés de base et le contour de la languette, un seul et même trait de
+     2 px, de teinte et d'épaisseur constantes. */
+  background:#fff linear-gradient(#e94560,#e94560) no-repeat 0 100%/100% 2px;
   padding:0 8px;display:flex;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;
   scrollbar-width:none;
 }
@@ -277,18 +279,17 @@ body::before{
   color:#e94560;font-weight:800;
   /* Même gris que le fond de l'application : la languette et la feuille du
      dessous ne font qu'un, la ligne de la barre disparaît sous l'onglet. */
-  /* Contour : un seul et même filet (2 px, #d5dce6) pour la ligne de la barre,
-     les côtés de la languette et les deux arrondis de la base. Les côtés
-     s'arrêtent exactement là où l'arrondi prend le relais (12 px du bas), sans
-     chevauchement ni segment résiduel. */
-  background:
-    linear-gradient(#d5dce6,#d5dce6) no-repeat 0 9px/2px calc(100% - 21px),
-    linear-gradient(#d5dce6,#d5dce6) no-repeat 100% 9px/2px calc(100% - 21px),
-    #f0f2f5;
-  border:none;border-top:1px solid #d5dce6;
+  background:#f0f2f5;
+  /* Contour posé en VRAIE bordure sur les trois côtés. Un border-top seul,
+     sans bordures latérales, s'amincit jusqu'à disparaître là où il devrait
+     les rejoindre : c'est de là que venait l'arête effilée dans les deux
+     angles du haut. Avec une bordure complète, le navigateur trace lui-même
+     l'angle et l'épaisseur reste constante tout du long. */
+  border:2px solid #e94560;border-bottom:none;
   border-radius:10px 10px 0 0;
-  padding:9px 14px 13px;
-  box-shadow:inset 0 3px 0 #e94560;
+  /* Compense les 2 px de bordure : la languette garde ses dimensions. */
+  padding:8px 12px 13px;
+  box-shadow:none;
   z-index:1;
   /* Bascule INSTANTANÉE : sans cela, le fond de la languette et surtout le
      raccord de droite (qui hérite de l'animation du soulignement de survol)
@@ -306,20 +307,24 @@ body::before{
    proprement sous l'onglet. */
 .tab-btn.active::before,
 .tab-btn.active::after{
+  /* Décalage de 12 px = rayon (10) + épaisseur de la bordure (2). Un
+     pseudo-élément se positionne par rapport à la boîte INTÉRIEURE à la
+     bordure : sans compter celle-ci, l'arc tombait 2 px trop à l'intérieur
+     et laissait un ressaut au raccord avec le flanc. */
   content:'';position:absolute;bottom:0;width:12px;height:12px;
   pointer-events:none;border-radius:0;opacity:1;transform:none;box-shadow:none;
   transition:none;   /* dessin immédiat, aucun fondu ni écrasement au clic */
   -webkit-mask-image:none;mask-image:none;
 }
 .tab-btn.active::before{
-  left:-10px;right:auto;display:block;
+  left:-12px;right:auto;display:block;
   background:radial-gradient(circle at 0 0,
-    rgba(213,220,230,0) 9.6px, #d5dce6 10.2px, #d5dce6 11.8px, #f0f2f5 12.4px);
+    rgba(233,69,96,0) 9.8px, #e94560 10.2px, #e94560 11.8px, #f0f2f5 12.2px);
 }
 .tab-btn.active::after{
-  right:-10px;left:auto;display:block;
+  right:-12px;left:auto;display:block;
   background:radial-gradient(circle at 100% 0,
-    rgba(213,220,230,0) 9.6px, #d5dce6 10.2px, #d5dce6 11.8px, #f0f2f5 12.4px);
+    rgba(233,69,96,0) 9.8px, #e94560 10.2px, #e94560 11.8px, #f0f2f5 12.2px);
 }
 .tab-btn:focus-visible{outline:none;box-shadow:inset 0 0 0 2px rgba(233,69,96,.45);}
 
@@ -382,6 +387,9 @@ body::before{
    - Rangée 4 : Atterrissage (3) + Montée (3) + Autonomie (3) + Prépa vol (3) */
 @media (max-width: 480px){
   #tabs{
+    /* La règle rouge pleine largeur est propre au bureau : ici les pastilles
+       portent déjà un contour rouge, un second trait ferait doublon. */
+    background-image:linear-gradient(#d5dce6,#d5dce6);
     display:grid;
     grid-template-columns:repeat(12, 1fr);
     gap:8px 6px;
@@ -489,11 +497,14 @@ body::before{
   /* Grille 3+4 : l'onglet actif est une languette FERMÉE (le bas ne donne pas
      sur le contenu mais sur l'autre rangée d'onglets) */
   #tabs > .tab-btn.active{
-    border:1px solid #d5dce6;
+    /* Bordure rouge sur tout le pourtour du bouton. L'arête haute seule
+       s'effilait dans les angles arrondis de la pastille, exactement comme
+       sur la languette du bureau. */
+    border:2px solid #e94560;
     border-radius:10px;
-    padding:7px 1px;
-    background:#f0f2f5;
-    box-shadow:inset 0 3px 0 #e94560, 0 1px 4px rgba(22,33,62,.10);
+    padding:6px 1px;          /* compense les 2 px de bordure */
+    background:#fff5f5;
+    box-shadow:0 1px 4px rgba(22,33,62,.10);
   }
   /* Languette fermée : pas de raccords concaves en grille */
   #tabs > .tab-btn.active::before,
@@ -12684,7 +12695,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-12';
+const APP_VERSION = '12-26-13';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
