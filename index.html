@@ -751,10 +751,11 @@ canvas{display:block;max-width:100%;}
 @media(max-width:1200px){ #centrage-right{grid-template-columns:1fr;} }
 
 /* ===== MEMO CENTRAGE =====
-   Tableau de rappel des effets du centrage. Les deux colonnes sont teintees
-   d'ocre et de sarcelle, et non de bleu et de rouge-rose : dans cet onglet
-   ces deux-la designent deja le depart et l'arrivee, et les reemployer pour
-   l'avant et l'arriere preterait a confusion. */
+   Tableau de rappel des effets du centrage, dans la palette de l'app :
+   bleu marine pour l'avant, rouge-rose pour l'arriere, gris pour les
+   precisions et noir pour les criteres. Le bleu marine est volontairement
+   celui du bandeau (#16213e) et non le bleu du depart (#3182ce), dont il se
+   distingue nettement. */
 #card-memo-centrage .memo-intro{
   font-size:11.5px;color:#4a5568;line-height:1.5;margin-bottom:10px;
 }
@@ -776,14 +777,22 @@ canvas{display:block;max-width:100%;}
 .memo-cg tbody tr:last-child th,.memo-cg tbody tr:last-child td{border-bottom:none;}
 .memo-cg td b{display:block;font-weight:800;font-size:11px;}
 .memo-cg td span{display:block;color:#718096;font-size:9.5px;line-height:1.35;margin-top:1px;}
-.memo-cg .av{background:#fffaf0;}
-.memo-cg .ar{background:#e6fffa;}
-.memo-cg thead .av,.memo-cg td.av b{color:#b7791f;}
-.memo-cg thead .ar,.memo-cg td.ar b{color:#2c7a7b;}
+.memo-cg .av{background:#eef1f7;}            /* gris bleute */
+.memo-cg .ar{background:#fff5f5;}            /* rose tres pale */
+.memo-cg thead .av,.memo-cg td.av b{color:#16213e;}   /* bleu marine */
+.memo-cg thead .ar,.memo-cg td.ar b{color:#e94560;}   /* rouge-rose */
+.memo-cg thead .av{border-bottom-color:#16213e;}
+.memo-cg thead .ar{border-bottom-color:#e94560;}
 #card-memo-centrage .memo-garde{
-  margin-top:10px;padding:8px 10px;background:#fffaf0;border-radius:6px;
-  font-size:10.5px;color:#744210;line-height:1.45;
+  margin-top:10px;padding:8px 10px 8px 15px;background:#f2f4f8;border-radius:6px;
+  font-size:10.5px;color:#2d3748;line-height:1.45;position:relative;
 }
+/* Filet rouge-rose : l'encart est une mise en garde, il doit se signaler. */
+#card-memo-centrage .memo-garde::before{
+  content:'';position:absolute;left:5px;top:8px;bottom:8px;
+  width:4px;border-radius:4px;background:#e94560;
+}
+#card-memo-centrage .memo-garde strong{color:#1a1a2e;}
 @media (max-width:480px){
   .memo-cg{font-size:10px;}
   .memo-cg th,.memo-cg td{padding:5px 4px;}
@@ -3567,7 +3576,9 @@ canvas{display:block;max-width:100%;}
 <div id="tab-prepa" class="tab-content">
 <style>
 /* Prépa spécifique */
-.prepa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+/* Trois colonnes : A-B-C, D-E-F, puis la règle des 3 R seule à droite.
+   La troisième est plus étroite, ses pastilles étant empilées. */
+.prepa-grid { display: grid; grid-template-columns: 1fr 1fr 0.85fr; gap: 14px; }
 @media(max-width:860px){ .prepa-grid { grid-template-columns: 1fr; } }
 .prepa-section { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
 .prepa-section-title {
@@ -3666,6 +3677,29 @@ canvas{display:block;max-width:100%;}
 .r-card.warn-active { background:#fffbeb; border-color:#d69e2e; }
 .r-card.nok-active { background:#fff5f5; border-color:#e53e3e; }
 .r-card:not(.ok-active):not(.warn-active):not(.nok-active) { background:#f7f8fa; border-color:#e2e8f0; }
+
+/* ===== PRÉPA VOL — 3e colonne =====
+   Les trois pastilles y sont empilées et reçoivent un fond distinct, pour se
+   détacher des deux listes à cocher. Les états (vert, ambre, rouge) restent
+   inchangés : seul le fond au repos diffère, et le filet latéral dit de quel
+   R il s'agit sans rien dire de son état. */
+.prepa-col3 .trois-r { grid-template-columns:1fr; gap:7px; }
+.prepa-col3 .r-card {
+  display:grid; grid-template-columns:auto 1fr; gap:1px 10px;
+  align-items:center; text-align:left; min-height:0;
+  padding:9px 10px 9px 17px; position:relative;
+}
+.prepa-col3 .r-card .r-icon { grid-row:1 / span 2; font-size:17px; margin:0;
+  width:22px; text-align:center; }
+.prepa-col3 .r-card .r-title { margin:0; align-self:end; }
+.prepa-col3 .r-card .r-desc { align-self:start; }
+.prepa-col3 .r-card::before {
+  content:''; position:absolute; left:6px; top:9px; bottom:9px;
+  width:4px; border-radius:4px; background:var(--r,#cbd5e0);
+}
+.prepa-col3 .r-card:not(.ok-active):not(.warn-active):not(.nok-active) {
+  background:#eef1f7; border-color:#dde3ed;
+}
 
 /* Météo checkboxes */
 .meteo-row { display:flex; align-items:flex-start; gap:10px; padding:8px 8px; margin-bottom:4px; border-radius:6px; background:#ebf8ff; border:1px solid #bee3f8; }
@@ -4165,6 +4199,11 @@ canvas{display:block;max-width:100%;}
         </div>
       </div>
 
+    </div>
+
+    <!-- COLONNE DROITE : la règle des 3 R, détachée des deux listes à cocher -->
+    <div class="prepa-col3">
+
       <!-- G. RÈGLE DES 3R -->
       <div class="prepa-section">
         <div class="prepa-section-title">
@@ -4178,17 +4217,17 @@ canvas{display:block;max-width:100%;}
             <div class="chk-sub">Les 3 conditions sont réunies avant de décoller</div></div>
         </div>
         <div class="trois-r" style="margin-top:8px;">
-          <div class="r-card" id="r-regl" onclick="toggleR('regl')">
+          <div class="r-card" id="r-regl" style="--r:#3182ce;" onclick="toggleR('regl')">
             <div class="r-icon">R</div>
             <div class="r-title" style="color:#3182ce;">Réglementaire ?</div>
             <div class="r-desc">Espaces · VMC · Plan de vol</div>
           </div>
-          <div class="r-card" id="r-real" onclick="toggleR('real')">
+          <div class="r-card" id="r-real" style="--r:#38a169;" onclick="toggleR('real')">
             <div class="r-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.4-.1.9.3 1.1L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.7 5.3c.2.4.7.5 1.1.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg></div>
             <div class="r-title" style="color:#38a169;">Réalisable ?</div>
             <div class="r-desc">Carbu · Perf · Centrage</div>
           </div>
-          <div class="r-card" id="r-rais" onclick="toggleR('rais')">
+          <div class="r-card" id="r-rais" style="--r:#d69e2e;" onclick="toggleR('rais')">
             <div class="r-icon">R</div>
             <div class="r-title" style="color:#d69e2e;">Raisonnable ?</div>
             <div class="r-desc">Fatigue · Stress · Conditions</div>
@@ -12847,7 +12886,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-18';
+const APP_VERSION = '12-26-20';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
