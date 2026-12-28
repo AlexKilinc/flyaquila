@@ -2757,18 +2757,18 @@ canvas{display:block;max-width:100%;}
 
             <!-- Départ -->
             <div style="margin-bottom:10px;">
-              <div style="font-size:10px;font-weight:700;color:#3182ce;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+              <div id="lbl-dep" style="font-size:10px;font-weight:700;color:#16213e;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
                 Au départ <span id="badge-dep" class="badge" style="font-size:11px;">—</span>
               </div>
               <div class="res-grid">
-                <div class="res-box filet-haut" id="rb-masse-dep" style="--filet:#3182ce;">
+                <div class="res-box filet-haut" id="rb-masse-dep" style="--filet:#16213e;">
                   <div class="rl">Masse départ</div>
-                  <div class="rv" id="rv-masse-dep" style="color:#3182ce;">—</div>
+                  <div class="rv" id="rv-masse-dep" style="color:#16213e;">—</div>
                   <div class="ru">kg</div>
                 </div>
-                <div class="res-box filet-haut" id="rb-cg-dep" style="--filet:#3182ce;">
+                <div class="res-box filet-haut" id="rb-cg-dep" style="--filet:#16213e;">
                   <div class="rl">CG départ</div>
-                  <div class="rv" id="rv-cg-dep" style="color:#3182ce;">—</div>
+                  <div class="rv" id="rv-cg-dep" style="color:#16213e;">—</div>
                   <div class="ru">mm</div>
                 </div>
               </div>
@@ -2776,18 +2776,18 @@ canvas{display:block;max-width:100%;}
 
             <!-- Arrivée -->
             <div>
-              <div style="font-size:10px;font-weight:700;color:#e94560;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+              <div id="lbl-arr" style="font-size:10px;font-weight:700;color:#3182ce;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
                 À l'arrivée <span id="badge-arr" class="badge" style="font-size:11px;">—</span>
               </div>
               <div class="res-grid">
-                <div class="res-box filet-haut" id="rb-masse-arr" style="--filet:#e94560;">
+                <div class="res-box filet-haut" id="rb-masse-arr" style="--filet:#3182ce;">
                   <div class="rl">Masse arrivée</div>
-                  <div class="rv" id="rv-masse-arr" style="color:#e94560;">—</div>
+                  <div class="rv" id="rv-masse-arr" style="color:#3182ce;">—</div>
                   <div class="ru">kg</div>
                 </div>
-                <div class="res-box filet-haut" id="rb-cg-arr" style="--filet:#e94560;">
+                <div class="res-box filet-haut" id="rb-cg-arr" style="--filet:#3182ce;">
                   <div class="rl">CG arrivée</div>
-                  <div class="rv" id="rv-cg-arr" style="color:#e94560;">—</div>
+                  <div class="rv" id="rv-cg-arr" style="color:#3182ce;">—</div>
                   <div class="ru">mm</div>
                 </div>
               </div>
@@ -5671,6 +5671,22 @@ function updateCentrage(){
   const momArr=av.masse_vide*av.bras_vide+p1*BRAS_PILOTE+p2*BRAS_PASS+bag*BRAS_BAGAGE+kgArr*BRAS_ESSENCE;
   const cgDep=Math.round(momDep/mDep*1000);
   const cgArr=Math.round(momArr/mArr*1000);
+  // Code couleur du centrage, un seul jeu pour la carte des resultats et pour
+  // l'incrustation sur l'abaque :
+  //   navy      = bloc DEPART
+  //   bleu ciel = bloc ARRIVEE
+  //   rouge     = hors limites, ou que ce soit
+  //   vert      = le petit badge OK
+  // Auparavant le depart etait bleu et l'arrivee rouge-rose, si bien qu'une
+  // masse de 770 kg hors limites s'affichait en BLEU au depart, et une masse
+  // parfaitement dans le domaine en ROUGE a l'arrivee : la couleur ne disait
+  // rien du statut, elle ne disait que la phase de vol. Le rouge est desormais
+  // reserve au depassement, et il remplace la couleur du bloc des qu'il y en a
+  // un — libelle de section, filet et valeur ensemble.
+  const CG_COL_DEP  = '#16213e';   // navy
+  const CG_COL_ARR  = '#3182ce';   // bleu ciel
+  const CG_COL_HORS = '#e53e3e';   // rouge, deja la couleur du verdict du PDF
+
   // Format d'affichage EXPLICITE, et non plus deduit de la valeur. L'ancienne
   // regle « deux decimales si le nombre n'est pas entier » faisait afficher
   // « 747 » au depart et « 689.40 » a l'arrivee pour deux grandeurs de meme
@@ -5682,24 +5698,35 @@ function updateCentrage(){
   const setBox=(ib,iv,val,ok,color,dec)=>{
     const elv=document.getElementById(iv);
     const elb=document.getElementById(ib);
-    if(elv) elv.textContent = dec ? kg1(val) : Math.round(val).toLocaleString('fr-FR');
+    const teinte = ok ? (color||CG_COL_DEP) : CG_COL_HORS;
+    if(elv){
+      elv.textContent = dec ? kg1(val) : Math.round(val).toLocaleString('fr-FR');
+      /* La couleur de la valeur etait figee dans le style en ligne du HTML et
+         ne bougeait jamais. Elle suit maintenant le statut. */
+      elv.style.color = teinte;
+    }
     if(elb){
       /* className remplace toute la liste : filet-haut doit y rester, sinon
          la barre disparaitrait au premier calcul. */
       elb.className='res-box filet-haut '+(ok?'ok':'error');
-      elb.style.setProperty('--filet',color||'#3182ce');
+      elb.style.setProperty('--filet',teinte);
     }
   };
-  setBox('rb-masse-dep','rv-masse-dep',mDep,   mDep<=MTOW,                        '#3182ce', 1);
-  setBox('rb-cg-dep',   'rv-cg-dep',   cgDep,  cgDep>=CG_MIN&&cgDep<=CG_MAX,      '#3182ce', 0);
-  setBox('rb-masse-arr','rv-masse-arr',mArr,   mArr<=MTOW,                         '#e94560', 1);
-  setBox('rb-cg-arr',   'rv-cg-arr',   cgArr,  cgArr>=CG_MIN&&cgArr<=CG_MAX,       '#e94560', 0);
+  setBox('rb-masse-dep','rv-masse-dep',mDep,   mDep<=MTOW,                        CG_COL_DEP, 1);
+  setBox('rb-cg-dep',   'rv-cg-dep',   cgDep,  cgDep>=CG_MIN&&cgDep<=CG_MAX,      CG_COL_DEP, 0);
+  setBox('rb-masse-arr','rv-masse-arr',mArr,   mArr<=MTOW,                         CG_COL_ARR, 1);
+  setBox('rb-cg-arr',   'rv-cg-arr',   cgArr,  cgArr>=CG_MIN&&cgArr<=CG_MAX,       CG_COL_ARR, 0);
   const depOk=mDep<=MTOW&&cgDep>=CG_MIN&&cgDep<=CG_MAX;
   const arrOk=mArr<=MTOW&&cgArr>=CG_MIN&&cgArr<=CG_MAX;
   const bd=document.getElementById('badge-dep'),ba=document.getElementById('badge-arr');
   if(bd){bd.textContent=depOk?'✓ OK':'⚠ HORS LIMITES';bd.className='badge '+(depOk?'ok':'error');}
   if(ba){ba.textContent=arrOk?'✓ OK':'⚠ HORS LIMITES';ba.className='badge '+(arrOk?'ok':'error');}
-  drawCentrage(momDep,mDep,momArr,mArr,{cgDep:cgDep,cgArr:cgArr,depOk:depOk,arrOk:arrOk});
+  // Le libelle de section passe au rouge avec son bloc.
+  const ld=document.getElementById('lbl-dep'), la=document.getElementById('lbl-arr');
+  if(ld) ld.style.color = depOk ? CG_COL_DEP : CG_COL_HORS;
+  if(la) la.style.color = arrOk ? CG_COL_ARR : CG_COL_HORS;
+  drawCentrage(momDep,mDep,momArr,mArr,{cgDep:cgDep,cgArr:cgArr,depOk:depOk,arrOk:arrOk,
+                                        colDep:CG_COL_DEP,colArr:CG_COL_ARR,colHors:CG_COL_HORS});
   // Propage la masse calculée vers les onglets Décollage / Atterrissage
   if(typeof syncMassesFromCentrage === 'function') syncMassesFromCentrage();
 }
@@ -5724,9 +5751,14 @@ function drawCentrage(momDep,mDep,momArr,mArr,res){
   ctx.setTransform(k,0,0,k,0,0);
   ctx.imageSmoothingQuality='high';
   ctx.drawImage(CENTRAGE_IMG,0,0,W,H);
+  // Meme code couleur que la carte des resultats : navy au depart, bleu ciel a
+  // l'arrivee, rouge des qu'on sort du domaine. res peut etre absent lors d'un
+  // premier trace : on retombe alors sur les couleurs de bloc.
+  const cDep = (res && res.depOk===false) ? (res.colHors||'#e53e3e') : ((res&&res.colDep)||'#16213e');
+  const cArr = (res && res.arrOk===false) ? (res.colHors||'#e53e3e') : ((res&&res.colArr)||'#3182ce');
   const pts=[
-    {x:cx(momDep,scale),y:cy(mDep,scale),col:'#3182ce',lbl:'Depart'},
-    {x:cx(momArr,scale),y:cy(mArr,scale),col:'#e94560',lbl:'Arrivee'},
+    {x:cx(momDep,scale),y:cy(mDep,scale),col:cDep,lbl:'Depart'},
+    {x:cx(momArr,scale),y:cy(mArr,scale),col:cArr,lbl:'Arrivee'},
   ];
   ctx.strokeStyle='rgba(255,200,0,.7)';ctx.lineWidth=2;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);ctx.lineTo(pts[1].x,pts[1].y);ctx.stroke();
@@ -5760,11 +5792,13 @@ function kg1(v){ return v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximu
 
 function drawCentrageOverlay(ctx,cv,pts,mDep,mArr,res){
   const F_TIT='bold 13px Arial', F_VAL='bold 21px Arial', F_ST='bold 12px Arial';
+  const HORS = res.colHors || '#e53e3e';
   const items=[
     // Meme format que la carte des resultats : une decimale pour la masse,
-    // entier pour le centrage, separateur francais.
-    {p:pts[0],tit:'DÉPART', val:kg1(mDep)+' kg  ·  '+Math.round(res.cgDep)+' mm', ok:res.depOk, col:'#3182ce'},
-    {p:pts[1],tit:'ARRIVÉE',val:kg1(mArr)+' kg  ·  '+Math.round(res.cgArr)+' mm', ok:res.arrOk, col:'#c53030'}
+    // entier pour le centrage, separateur francais. La couleur vient du point,
+    // qui porte deja la regle navy / bleu ciel / rouge.
+    {p:pts[0],tit:'DÉPART', val:kg1(mDep)+' kg  ·  '+Math.round(res.cgDep)+' mm', ok:res.depOk},
+    {p:pts[1],tit:'ARRIVÉE',val:kg1(mArr)+' kg  ·  '+Math.round(res.cgArr)+' mm', ok:res.arrOk}
   ];
   const boxes=[];
   items.forEach((it,i)=>{
@@ -5801,9 +5835,13 @@ function drawCentrageOverlay(ctx,cv,pts,mDep,mArr,res){
     ctx.textBaseline='top';
     ctx.font=F_TIT; ctx.fillStyle=it.p.col;
     ctx.fillText(it.tit,x+padX,y+padY);
-    ctx.font=F_ST; ctx.fillStyle=it.ok?'#2f855a':'#c53030';
+    // Vert pour le OK, rouge pour le depassement : ce sont les deux seules
+    // couleurs de statut de l'etiquette.
+    ctx.font=F_ST; ctx.fillStyle=it.ok?'#2f855a':HORS;
     ctx.fillText(st,x+w-padX-ctx.measureText(st).width,y+padY+1);
-    ctx.font=F_VAL; ctx.fillStyle=it.ok?'#1a1a2e':'#c53030';
+    // Valeur en gris sombre neutre quand tout va bien : elle n'a pas a porter
+    // une troisieme couleur. En rouge seulement si l'on sort du domaine.
+    ctx.font=F_VAL; ctx.fillStyle=it.ok?'#1a1a2e':HORS;
     ctx.fillText(it.val,x+padX,y+padY+18);
     ctx.textBaseline='alphabetic';
   });
@@ -9010,14 +9048,14 @@ function printPreparation() {
           </div>
         </div>
         <div style="background:#ebf8ff;border:1px solid #90cdf4;border-radius:4px;padding:3px 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-          <div style="font-size:6px;font-weight:700;color:#3182ce;text-transform:uppercase;margin-bottom:1px;">Résultats Départ</div>
+          <div style="font-size:6px;font-weight:700;color:#16213e;text-transform:uppercase;margin-bottom:1px;">Résultats Départ</div>
           <div style="color:#16213e;line-height:1.4;">
             Masse : <strong>${masseDep} kg</strong> · CG : <strong>${cgDep} mm</strong><br>
             Verdict : <strong style="color:${badgeDep.includes('OK')?'#38a169':'#e53e3e'};">${badgeDep}</strong>
           </div>
         </div>
         <div style="background:#fff5f5;border:1px solid #feb2b2;border-radius:4px;padding:3px 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-          <div style="font-size:6px;font-weight:700;color:#e94560;text-transform:uppercase;margin-bottom:1px;">Résultats Arrivée</div>
+          <div style="font-size:6px;font-weight:700;color:#3182ce;text-transform:uppercase;margin-bottom:1px;">Résultats Arrivée</div>
           <div style="color:#16213e;line-height:1.4;">
             Masse : <strong>${masseArr} kg</strong> · CG : <strong>${cgArr} mm</strong><br>
             Verdict : <strong style="color:${badgeArr.includes('OK')?'#38a169':'#e53e3e'};">${badgeArr}</strong>
@@ -11533,7 +11571,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-42';
+const APP_VERSION = '12-26-43';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
