@@ -670,6 +670,7 @@ canvas{display:block;max-width:100%;}
 @media(max-width:860px){
   #tab-centrage .two-col{display:flex;flex-direction:column;gap:12px;}
   #tab-centrage .two-col > div,
+  #tab-centrage #centrage-side,
   #tab-centrage #centrage-right{display:contents;}
   #tab-centrage .card{margin-bottom:0;}
   /* Ordre : détails avion (compacts) -> curseurs -> abaque -> résultats */
@@ -678,6 +679,9 @@ canvas{display:block;max-width:100%;}
   #card-carburant-centrage{order:3;}
   #tab-centrage #centrage-canvas-wrap{order:4;position:static;top:auto;text-align:center;}
   #card-resultats-centrage{order:5;}
+  /* Le memo ferme la colonne, comme sur ordinateur. Sans cette regle il
+     passerait en tete : les autres cartes portent un ordre, pas lui. */
+  #card-memo-centrage{order:6;}
   /* Abaque limité en hauteur : courbes + derniers curseurs visibles ensemble */
   /* Sur mobile l'abaque est borne en hauteur : on neutralise les dimensions
      posees en ligne par drawCentrage (qui figent la taille sur ordinateur)
@@ -747,7 +751,10 @@ canvas{display:block;max-width:100%;}
   #avion-bar > #bar-actions > #btn-info-m{ width:30px;height:30px; }
 }
 
-#centrage-right{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start;}
+#centrage-right{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start;}
+/* Colonne de droite : les resultats, puis le memo juste en dessous. */
+#centrage-side{display:flex;flex-direction:column;gap:12px;min-width:0;}
+#centrage-side > .card{margin:0;}
 /* L'abaque garde sa taille propre et reste centre dans sa colonne. */
 #centrage-right > #centrage-canvas-wrap{min-width:0;}
 #centrage-right > #centrage-canvas-wrap > canvas{margin-left:auto;margin-right:auto;}
@@ -2766,106 +2773,107 @@ canvas{display:block;max-width:100%;}
           <input type="range" id="sl-ess-arr" min="0" max="109" value="20" step="1"
             oninput="this._userEdited=true;setEssMode('arr','manuel');updateCentrage()"></div>
       </div>
-      <div class="card" id="card-memo-centrage">
-        <h3>Mémo — effets du centrage</h3>
-        <p class="memo-intro">
-          L'empennage horizontal exerce une <strong>déportance</strong> que l'aile doit
-          compenser en plus du poids. Plus le centre de gravité est avant, plus son bras
-          de levier est long et plus cette déportance est forte : c'est de là que
-          découlent tous les effets ci-dessous.
-        </p>
-        <table class="memo-cg">
-          <thead>
-            <tr>
-              <th></th>
-              <th class="av">Centrage avant<span>nez lourd</span></th>
-              <th class="ar">Centrage arrière<span>queue lourde</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Vitesse de décrochage</th>
-              <td class="av"><b>↑ plus élevée</b><span>l'aile porte plus que le poids</span></td>
-              <td class="ar"><b>↓ plus basse</b><span>déportance réduite</span></td>
-            </tr>
-            <tr>
-              <th>Stabilité en tangage</th>
-              <td class="av"><b>↑ renforcée</b><span>retour spontané à l'assiette</span></td>
-              <td class="ar"><b>↓ réduite</b><span>tend vers la neutralité</span></td>
-            </tr>
-            <tr>
-              <th>Maniabilité</th>
-              <td class="av"><b>↓ lourde</b><span>manche dur, réponse molle</span></td>
-              <td class="ar"><b>↑ vive</b><span>manche léger, risque de surpilotage</span></td>
-            </tr>
-            <tr>
-              <th>Rotation au décollage</th>
-              <td class="av"><b>plus tardive</b><span>effort accru, roulement allongé</span></td>
-              <td class="ar"><b>plus précoce</b><span>risque de sur-rotation</span></td>
-            </tr>
-            <tr>
-              <th>Consommation</th>
-              <td class="av"><b>↑ augmentée</b><span>traînée d'équilibrage accrue</span></td>
-              <td class="ar"><b>↓ réduite</b><span>meilleure finesse en croisière</span></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="memo-garde">
-          Ces tendances ne valent qu'<strong>à l'intérieur du domaine</strong>. Au-delà de
-          la limite arrière, la sortie de décrochage ou de vrille peut devenir impossible ;
-          au-delà de la limite avant, l'autorité en profondeur peut manquer à l'arrondi.
-          Les limites de l'AT01 font foi : <strong>427–523 mm</strong>, MTOW 750 kg.
-        </div>
-      </div>
     </div>
     <!-- Colonne droite : abaque de centrage + résultats à sa droite -->
     <div id="centrage-right">
       <div id="centrage-canvas-wrap" style="align-self:start;position:sticky;top:calc(var(--bandeau-colle,0px) + 12px);"><canvas id="cv-centrage"></canvas></div>
-        <div class="card" id="card-resultats-centrage" style="margin:0;">
-          <h3>Résultats centrage</h3>
+        <div id="centrage-side">
+          <div class="card" id="card-resultats-centrage" style="margin:0;">
+            <h3>Résultats centrage</h3>
 
-          <!-- Départ -->
-          <div style="margin-bottom:10px;">
-            <div style="font-size:10px;font-weight:700;color:#3182ce;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
-              Au départ <span id="badge-dep" class="badge" style="font-size:11px;">—</span>
+            <!-- Départ -->
+            <div style="margin-bottom:10px;">
+              <div style="font-size:10px;font-weight:700;color:#3182ce;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+                Au départ <span id="badge-dep" class="badge" style="font-size:11px;">—</span>
+              </div>
+              <div class="res-grid">
+                <div class="res-box filet-haut" id="rb-masse-dep" style="--filet:#3182ce;">
+                  <div class="rl">Masse départ</div>
+                  <div class="rv" id="rv-masse-dep" style="color:#3182ce;">—</div>
+                  <div class="ru">kg</div>
+                </div>
+                <div class="res-box filet-haut" id="rb-cg-dep" style="--filet:#3182ce;">
+                  <div class="rl">CG départ</div>
+                  <div class="rv" id="rv-cg-dep" style="color:#3182ce;">—</div>
+                  <div class="ru">mm</div>
+                </div>
+              </div>
             </div>
-            <div class="res-grid">
-              <div class="res-box filet-haut" id="rb-masse-dep" style="--filet:#3182ce;">
-                <div class="rl">Masse départ</div>
-                <div class="rv" id="rv-masse-dep" style="color:#3182ce;">—</div>
-                <div class="ru">kg</div>
+
+            <!-- Arrivée -->
+            <div>
+              <div style="font-size:10px;font-weight:700;color:#e94560;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+                À l'arrivée <span id="badge-arr" class="badge" style="font-size:11px;">—</span>
               </div>
-              <div class="res-box filet-haut" id="rb-cg-dep" style="--filet:#3182ce;">
-                <div class="rl">CG départ</div>
-                <div class="rv" id="rv-cg-dep" style="color:#3182ce;">—</div>
-                <div class="ru">mm</div>
+              <div class="res-grid">
+                <div class="res-box filet-haut" id="rb-masse-arr" style="--filet:#e94560;">
+                  <div class="rl">Masse arrivée</div>
+                  <div class="rv" id="rv-masse-arr" style="color:#e94560;">—</div>
+                  <div class="ru">kg</div>
+                </div>
+                <div class="res-box filet-haut" id="rb-cg-arr" style="--filet:#e94560;">
+                  <div class="rl">CG arrivée</div>
+                  <div class="rv" id="rv-cg-arr" style="color:#e94560;">—</div>
+                  <div class="ru">mm</div>
+                </div>
               </div>
+            </div>
+
+            <!-- Limites -->
+            <div class="filet" style="margin-top:10px;padding:7px 10px;background:#f7f8fa;border-radius:6px;font-size:11px;color:#718096;--filet:#e2e8f0;">
+              Limites CG : <strong style="color:#1a1a2e;">427–523 mm</strong> · MTOW : <strong style="color:#1a1a2e;">750 kg</strong>
             </div>
           </div>
-
-          <!-- Arrivée -->
-          <div>
-            <div style="font-size:10px;font-weight:700;color:#e94560;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
-              À l'arrivée <span id="badge-arr" class="badge" style="font-size:11px;">—</span>
-            </div>
-            <div class="res-grid">
-              <div class="res-box filet-haut" id="rb-masse-arr" style="--filet:#e94560;">
-                <div class="rl">Masse arrivée</div>
-                <div class="rv" id="rv-masse-arr" style="color:#e94560;">—</div>
-                <div class="ru">kg</div>
-              </div>
-              <div class="res-box filet-haut" id="rb-cg-arr" style="--filet:#e94560;">
-                <div class="rl">CG arrivée</div>
-                <div class="rv" id="rv-cg-arr" style="color:#e94560;">—</div>
-                <div class="ru">mm</div>
-              </div>
-            </div>
+        <div class="card" id="card-memo-centrage">
+          <h3>Mémo — effets du centrage</h3>
+          <p class="memo-intro">
+            L'empennage horizontal exerce une <strong>déportance</strong> que l'aile doit
+            compenser en plus du poids. Plus le centre de gravité est avant, plus son bras
+            de levier est long et plus cette déportance est forte : c'est de là que
+            découlent tous les effets ci-dessous.
+          </p>
+          <table class="memo-cg">
+            <thead>
+              <tr>
+                <th></th>
+                <th class="av">Centrage avant<span>nez lourd</span></th>
+                <th class="ar">Centrage arrière<span>queue lourde</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Vitesse de décrochage</th>
+                <td class="av"><b>↑ plus élevée</b><span>l'aile porte plus que le poids</span></td>
+                <td class="ar"><b>↓ plus basse</b><span>déportance réduite</span></td>
+              </tr>
+              <tr>
+                <th>Stabilité en tangage</th>
+                <td class="av"><b>↑ renforcée</b><span>retour spontané à l'assiette</span></td>
+                <td class="ar"><b>↓ réduite</b><span>tend vers la neutralité</span></td>
+              </tr>
+              <tr>
+                <th>Maniabilité</th>
+                <td class="av"><b>↓ lourde</b><span>manche dur, réponse molle</span></td>
+                <td class="ar"><b>↑ vive</b><span>manche léger, risque de surpilotage</span></td>
+              </tr>
+              <tr>
+                <th>Rotation au décollage</th>
+                <td class="av"><b>plus tardive</b><span>effort accru, roulement allongé</span></td>
+                <td class="ar"><b>plus précoce</b><span>risque de sur-rotation</span></td>
+              </tr>
+              <tr>
+                <th>Consommation</th>
+                <td class="av"><b>↑ augmentée</b><span>traînée d'équilibrage accrue</span></td>
+                <td class="ar"><b>↓ réduite</b><span>meilleure finesse en croisière</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="memo-garde">
+            Ces tendances ne valent qu'<strong>à l'intérieur du domaine</strong>. Au-delà de
+            la limite arrière, la sortie de décrochage ou de vrille peut devenir impossible ;
+            au-delà de la limite avant, l'autorité en profondeur peut manquer à l'arrondi.
           </div>
-
-          <!-- Limites -->
-          <div class="filet" style="margin-top:10px;padding:7px 10px;background:#f7f8fa;border-radius:6px;font-size:11px;color:#718096;--filet:#e2e8f0;">
-            Limites CG : <strong style="color:#1a1a2e;">427–523 mm</strong> · MTOW : <strong style="color:#1a1a2e;">750 kg</strong>
-          </div>
+        </div>
         </div>
     </div>
   </div>
@@ -11480,7 +11488,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-35';
+const APP_VERSION = '12-26-36';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
