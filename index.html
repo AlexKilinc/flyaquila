@@ -6938,12 +6938,9 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   texte(`${m} kg`, borne(xM, x750+demi(`${m} kg`), mpx_a(550,CW)-demi(`${m} kg`)), y_in-6, "center");
   texte(`${w} kt`, borne(xW, x0kt+demi(`${w} kt`), wfpx_a(20,CW)-demi(`${w} kt`)), y_in-6, "center");
   // Le calage sur les exemples du manuel decale le trace sous la courbe
-  // d'altitude : on le dit, pour qu'il ne passe pas pour une erreur de lecture.
-  const kAff_a = kVent(K_VENT_ATT,ALT_VENT_EX_ATT,a);
-  if(kAff_a > 1.0005){
-    texte(`vent : calage exemples manuel ×${kAff_a.toFixed(3).replace(".",",")}`,
-          xG+8, Math.round(CA.g1_y_top*CW/IMG_W_ATT)-fs*0.5, "left", Math.round(fs*0.72));
-  }
+  // imprimee dans le panneau vent. Il n'est PAS annote sur le nomogramme, qui
+  // doit rester lisible : l'explication complete, avec le coefficient
+  // applique a chaque altitude, se trouve dans le panneau Administration.
 
   // Lectures sur les deux axes du panneau obstacle
   const cf = PS_ATT[PT_ATT].r;
@@ -9948,11 +9945,8 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
   texte(eT, borne(pt1x, xG+demi(eT), tpx(40,CW)-demi(eT)), y_axe-6, "center");
   texte(eM, borne(pt2x, x750+demi(eM), mpx(550,CW)-demi(eM)), y_axe-6, "center");
   texte(eW, borne(pt3x, x0kt+demi(eW), wfpx(20,CW)-demi(eW)), y_axe-6, "center");
-  const kAff = kVent(K_VENT_DEC,ALT_VENT_EX_DEC,a);
-  if(kAff > 1.0005){
-    texte(`vent : calage exemples manuel ×${kAff.toFixed(3).replace(".",",")}`,
-          xG+8, yTop12-fs*0.5, "left", Math.round(fs*0.72));
-  }
+  // Pas d'annotation du calage sur le nomogramme : voir le panneau
+  // Administration, section « Nomogrammes — calage du vent ».
   texte(`${Math.round(idx3/5)*5} m`, x0ft-r-5, Math.max(rpy(idx3,CW)+fs, yPlaf5+fs), "right");
   texte(`${Math.round(d50/5)*5} m`,  x50ft+r+5, Math.max(d5py(d50,CW)-r, yPlaf5+fs), "left");
   if(horsCadre){
@@ -10829,8 +10823,36 @@ function sendAdminPwd() {
   btn.parentNode.appendChild(div);
 }
 
+// Table du calage vent affichee dans le panneau Administration. Elle est
+// CALCULEE a partir des constantes du modele (kVent), jamais recopiee : elle
+// ne peut donc pas se desynchroniser de ce que l'application calcule.
+function renderAdminVent(){
+  const t = document.getElementById('admin-vent-table');
+  if(!t || typeof kVent !== 'function') return;
+  const alts = [0, 2000, 4000, 6000, 8000];
+  const cel = 'padding:4px 6px;border-bottom:1px solid #edf2f7;';
+  let h = '<thead><tr>'
+        + `<th style="${cel}text-align:left;color:#16213e;font-size:10px;text-transform:uppercase;letter-spacing:.4px;">Altitude pression</th>`
+        + `<th style="${cel}text-align:right;color:#16213e;font-size:10px;text-transform:uppercase;letter-spacing:.4px;">Décollage</th>`
+        + `<th style="${cel}text-align:right;color:#16213e;font-size:10px;text-transform:uppercase;letter-spacing:.4px;">Atterrissage</th>`
+        + '</tr></thead><tbody>';
+  const f = v => '×' + v.toFixed(3).replace('.', ',');
+  alts.forEach(a => {
+    h += '<tr>'
+      +  `<td style="${cel}">${a.toLocaleString('fr-FR')} ft</td>`
+      +  `<td style="${cel}text-align:right;font-weight:700;">${f(kVent(K_VENT_DEC, ALT_VENT_EX_DEC, a))}</td>`
+      +  `<td style="${cel}text-align:right;font-weight:700;">${f(kVent(K_VENT_ATT, ALT_VENT_EX_ATT, a))}</td>`
+      +  '</tr>';
+  });
+  h += `<tr><td style="${cel}color:#718096;">${ALT_VENT_PLAFOND.toLocaleString('fr-FR')} ft et au-dessus</td>`
+    +  `<td style="${cel}text-align:right;color:#718096;">×1,000</td>`
+    +  `<td style="${cel}text-align:right;color:#718096;">×1,000</td></tr></tbody>`;
+  t.innerHTML = h;
+}
+
 function openAdmin() {
   document.getElementById('admin-overlay').style.display = 'block';
+  renderAdminVent();
 
   // Bypass mot de passe : pour TOUT utilisateur connecté, si l'une des deux conditions
   // est vraie, ouvrir directement le panneau Admin sans demander le mot de passe :
@@ -11432,6 +11454,35 @@ document.addEventListener('DOMContentLoaded', function() {
           </div>
         </div>
 
+        <div id="admin-section-vent" style="margin-bottom:18px;">
+          <div style="font-size:11px;font-weight:700;color:#e94560;text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;border-bottom:1px solid #fee2e2;padding-bottom:6px;">
+            Nomogrammes — calage du vent
+          </div>
+          <div style="font-size:11.5px;color:#4a5568;line-height:1.65;">
+            <p style="margin-bottom:8px;">
+              Les abaques de performances du manuel portent un <strong>tracé d'exemple résolu à la main</strong>.
+              Dans le panneau du vent, ce tracé descend plus vite que les courbes noires imprimées :
+              l'écart a été mesuré à <strong>environ 15 %</strong> sur les deux planches, décollage et atterrissage.
+            </p>
+            <p style="margin-bottom:8px;">
+              L'application reproduit les <strong>chiffres publiés par le constructeur</strong>
+              (400 m / 218 m au décollage, 375 m / 160 m à l'atterrissage). Elle applique pour cela
+              un coefficient sur la perte due au vent de face. Ce coefficient
+              <strong>décroît avec l'altitude pression</strong> : près du sol il reproduit l'exemple du manuel,
+              en altitude le tracé se rapproche des courbes imprimées et les distances s'allongent,
+              donc dans le sens prudent. À vent nul il n'intervient jamais.
+            </p>
+            <table id="admin-vent-table" style="width:100%;border-collapse:collapse;font-size:11px;margin:10px 0 8px;"></table>
+            <div style="font-size:10px;color:#718096;background:#fff5f7;border-left:3px solid #e94560;padding:8px 10px;border-radius:0 6px 6px 0;line-height:1.55;">
+              <strong>Limite assumée.</strong> Le manuel ne fournit qu'un seul tracé d'exemple par planche,
+              à 1&nbsp;800 ft au décollage et 380 ft à l'atterrissage, tous deux en bas du domaine.
+              Aucune mesure ne dit comment l'écart évolue avec l'altitude : la décroissance retenue ici est
+              un <strong>choix d'exploitation, conservatif</strong>, et non une lecture de l'abaque.
+              Le pilote reste tenu de vérifier les distances dans le manuel de vol en vigueur.
+            </div>
+          </div>
+        </div>
+
         <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #e2e8f0;padding-top:14px;">
           <button onclick="adminResetAll()"
             style="padding:7px 14px;border:1px solid #e53e3e;background:#fff;color:#e53e3e;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">
@@ -11643,7 +11694,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-48';
+const APP_VERSION = '12-26-49';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
