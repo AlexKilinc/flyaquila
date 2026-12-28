@@ -6483,7 +6483,7 @@ const AC_ATT = [
 //   panneau temperature-altitude  courbes 517 m   trace du manuel 529 m
 //   panneau masse                 x0,948          x0,938
 //   panneau VENT                  x0,7955         x0,756   <- l'essentiel
-//   panneau obstacle              x0,4344         x0,4267
+//   panneau obstacle              x0,4213         x0,4267
 //
 // Le facteur de vent des courbes imprimees a ete verifie en suivant au pixel,
 // du bord 20 kt vers 0 kt, quatre courbes independantes : 0,7955 a 9 kt avec un
@@ -6503,24 +6503,34 @@ const AC_ATT = [
 // coefficient sur le taux de base (sa planche ne porte aucun trace d'exemple,
 // rien ne permet d'y designer un panneau plutot qu'un autre).
 //
-// CONTROLE INDEPENDANT, decembre 2026. Apres renumerisation de la table du
-// panneau 1 du decollage (voir la note de AC), les deux coefficients de vent,
-// calcules separement sur chaque planche, tombent a 1,1616 (atterrissage) et
-// 1,1653 (decollage) : 0,3 % d'ecart. Avant cette correction ils differaient de
-// 4,5 % (1,1614 contre 1,2132). Les deux planches presentent donc le MEME
-// decalage systematique d'environ 16 % entre leurs courbes imprimees et leurs
-// traces d'exemple, ce qui est coherent et conforte la nouvelle table : l'ancien
-// 1,2132 n'etait gonfle que par une base de depart trop haute de 2 a 7 m.
+// CONTROLE INDEPENDANT, decembre 2026. Apres renumerisation des tables du
+// decollage (panneau 1 et panneau masse, voir leurs notes), les deux
+// coefficients de vent, calcules separement sur chaque planche pour reproduire
+// son exemple publie, tombent a 1,1616 (atterrissage) et 1,1503 (decollage) :
+// 1 % d'ecart. Avant ces corrections ils differaient de 4,5 % (1,1614 contre
+// 1,2132). Les deux planches presentent donc le MEME decalage systematique
+// d'environ 15 a 16 % entre leurs courbes imprimees et leurs traces d'exemple,
+// ce qui est coherent et conforte les nouvelles tables : l'ancien 1,2132
+// n'etait gonfle que par une base de depart trop haute.
 //
-// Mettre les deux coefficients a 1 et retablir les rapports obstacle a 0,4344
-// et 1,80048 ramene l'application sur les courbes imprimees, au prix de
+// Mettre les deux coefficients a 1 et retablir les rapports obstacle a 0,4213
+// et 1,8325 ramene l'application sur les courbes imprimees, au prix de
 // distances environ 4 % plus longues que les exemples du manuel.
+//
+// Note sur le panneau obstacle, remesure en decembre 2026. Au DECOLLAGE le
+// faisceau imprime donne 1,8325 (douze droites suivies de bout en bout,
+// dispersion negligeable) la ou l'exemple publie donne 1,8349 : les deux
+// concordent a 0,13 %, il n'y a donc aucun arbitrage a y faire. A
+// l'ATTERRISSAGE le faisceau donne 0,4213 (huit droites, ecart-type 0,0028)
+// contre 0,4267 pour l'exemple, soit 1,3 % d'ecart, dans le meme sens que le
+// panneau vent. Les valeurs 1,80048 et 0,4344 citees dans des versions
+// anterieures provenaient de suivis incomplets et sont erronees.
 // Forme : f = 1 - K x (1 - f_abaque). A vent nul le facteur vaut exactement 1,
 // donc aucun decrochement au bord du panneau.
 // Le vent ARRIERE ne serait de toute facon pas calable : majorer la correction
 // de vent arriere reviendrait a REDUIRE une penalite.
 const K_VENT_ATT = 1.1614;
-const K_VENT_DEC = 1.16525;
+const K_VENT_DEC = 1.15033;
 
 function bR_att(t,a){
   if(a<=AC_ATT[0].a){const c=AC_ATT[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
@@ -6693,7 +6703,7 @@ function computeAtt(){
   // Distance de base (piste dure sèche) puis corrections masse/vent
   const base = bR_att(t,a);
   const d50_base  = Math.round(base * mf * wf / 5) * 5;  // distance 50ft sur piste dure sèche
-  // Rapport roulement / distance 50 ft : 0,4344. RELEVE sur l'abaque de
+  // Rapport roulement / distance 50 ft. RELEVE sur l'abaque de
   // l'edition B.01 (2012) en suivant au pixel, une a une, les droites du
   // panneau obstacle, puis en regressant leurs extremites. Le faisceau est un
   // pinceau a rapport constant (residu maximal 0,67 px sur 11 droites), et la
@@ -6704,9 +6714,10 @@ function computeAtt(){
   // imprimees ; 0,444 d'un releve trop grossier ; 0,4254 du meme releve, correct
   // mais fait sur la planche de 2003, dont le faisceau differe de 2 % de celui
   // de 2012.
-  // L'exemple publie en 2012 (160 m pour 375 m, soit 0,4267) confirme 0,4344 a
-  // 1,8 % pres. On retient la valeur relevee sur le faisceau, et non celle de
-  // l'exemple : voir la note « L'APPLICATION SUIT LES COURBES IMPRIMEES ».
+  // Remesure de decembre 2026 : huit droites suivies de bout en bout donnent
+  // 0,4213 avec un ecart-type de 0,0028. L'exemple publie (160 m pour 375 m)
+  // donne 0,4267, soit 1,3 % de plus. C'est cette derniere valeur qui est
+  // retenue, conformement au choix de caler l'application sur les exemples.
   const roul_base = Math.round(d50_base * 0.4267 / 5) * 5;
   const descente  = d50_base - roul_base;  // partie descente (50ft → toucher des roues)
   
@@ -9646,7 +9657,17 @@ function bR(t,a){
 // suivies au pixel, moyenne des rapports a chaque graduation de 25 kg.
 // Les valeurs precedentes venaient de la planche 2003 et sous-estimaient
 // la distance jusqu'a 3,9 % aux masses faibles (0,625 au lieu de 0,649).
-function mF(m){return L([[550,.6492],[575,.6850],[600,.7281],[625,.7753],[650,.8217],[675,.8696],[700,.9145],[725,.9596],[750,1.0]],m);}
+// Panneau masse du decollage. RENUMERISE en decembre 2026 sur la planche
+// vectorielle 2012, en meme temps que le panneau 1 : huit courbes suivies au
+// pixel depuis le bord 750 kg, 408 a 417 colonnes accrochees sur 427 chacune,
+// dispersion entre courbes de 0,001 a 0,003. Le panneau est donc bien un
+// faisceau multiplicatif. L'ancienne table, heritee du fond matriciel, etait
+// 0,3 % trop haute a 725 kg et jusqu'a 2,5 % a 550 kg — dans le sens prudent,
+// contrairement a celle du panneau 1, mais fausse tout de meme.
+// L'axe des masses a ete verifie au passage : neuf graduations de 622,0 a
+// 1049,5 px, soit 106,875 px pour 50 kg contre 106,75 dans la calibration,
+// ecart de 0,1 %.
+function mF(m){return L([[550,.6330],[575,.6767],[600,.7219],[625,.7698],[650,.8166],[675,.8644],[700,.9097],[725,.9568],[750,1.0]],m);}
 // Vent de face MESURE sur le nomogramme. Les panneaux vent du decollage et de
 // l'atterrissage sont identiques : 0,888 / 0,775 / 0,686 / 0,623 a 5, 10, 15 et
 // 20 kt sur les deux abaques. Vent arriere INCHANGE (courbes en pointilles non
@@ -11507,7 +11528,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-37';
+const APP_VERSION = '12-26-38';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
