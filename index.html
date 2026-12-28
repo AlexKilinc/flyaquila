@@ -6521,27 +6521,34 @@ const AC_ATT = [
 // Choix explicite de l'exploitant : les distances affichees sont alignees sur
 // les exemples chiffres de l'edition B.01 (2012) plutot que sur la lecture
 // stricte des courbes imprimees.
-// Pourquoi un coefficient est necessaire : les traces d'exemple du manuel sont
-// dessines a main levee et ne suivent pas ses propres courbes. Mesure panneau
-// par panneau sur la planche d'atterrissage (380 ft / 20 degC / 659 kg / 9 kt,
-// resultat publie 375 m) : le panneau temperature-altitude et le panneau masse
-// concordent avec le modele a 0,1 % pres, mais le segment vent du trace
-// d'exemple descend 5,3 % plus bas que la courbe imprimee qu'il est cense
-// suivre, et son segment obstacle 1,8 % moins. Meme constat au decollage.
-// La lecture des courbes donne 391 m et 229 m, les exemples 375 m et 218 m.
-// Le coefficient est CONSTANT, applique a la distance de base. Il aurait aussi
-// ete possible de majorer la pente du panneau vent, ce qui collerait a
-// l'exemple a 9 kt — mais le biais grimperait alors a -10 % a 20 kt, soit un
-// credit de vent de face bien superieur a ce que le manuel autorise. Un
-// coefficient constant produit le meme ecart a toutes les vitesses de vent.
-// ATTENTION : ce calage va dans le sens OPTIMISTE (distances plus courtes que
-// la lecture de l'abaque). Mettre les deux coefficients a 1 et retablir les
-// rapports 0,4344 et 1,800 ramene l'application sur les courbes imprimees.
-const K_MANUEL_ATT = 0.9589;   // 375 / 391,06 sur l'exemple d'atterrissage
-const K_MANUEL_DEC = 0.9535;   // 218 / 228,64 sur l'exemple de decollage
+// Pourquoi : les traces d'exemple du manuel sont dessines a main levee et ne
+// suivent pas ses propres courbes. Mesure panneau par panneau sur l'exemple
+// d'atterrissage (380 ft / 20 degC / 659 kg / 9 kt, resultat publie 375 m) :
+//   panneau temperature-altitude  modele 517 m   trace du manuel 529 m
+//   panneau masse                 x0,948         x0,938
+//   panneau VENT                  x0,797         x0,756   <- l'ecart est ici
+//   panneau obstacle              x0,4344        x0,4267
+// L'ecart se concentre donc dans le panneau vent, a 5,3 %. C'est la qu'est
+// porte le calage, et nulle part ailleurs : le trace rouge suit ainsi la
+// construction dessinee dans le manuel panneau par panneau, au lieu d'etre
+// decale partout comme il l'etait avec un coefficient sur la distance de base.
+// Forme retenue : f = 1 - K x (1 - f_abaque). A vent nul le facteur vaut
+// exactement 1, donc aucun decrochement au bord du panneau ; la perte due au
+// vent est majoree de 16 % (atterrissage) et 21 % (decollage).
+// ATTENTION, DEUX POINTS :
+//  - le calage va dans le sens OPTIMISTE (distances plus courtes que la
+//    lecture de l'abaque) ;
+//  - comme il porte sur la perte due au vent, l'ecart CROIT avec le vent : nul
+//    a vent nul, il vaut -4 % vers 9 kt (le point sur lequel il est calibre) et
+//    atteint -10 % a 20 kt de vent de face.
+// Le vent ARRIERE n'est pas calage : majorer la correction de vent arriere
+// reviendrait a REDUIRE une penalite, ce qu'aucun exemple ne justifie.
+// Mettre les deux coefficients a 1 et retablir les rapports 0,4344 et 1,800
+// ramene l'application sur les courbes imprimees.
+const K_VENT_ATT = 1.1614;   // 375 m sur l'exemple d'atterrissage (9 kt)
+const K_VENT_DEC = 1.2132;   // 218 m sur l'exemple de decollage (8 kt)
 
-function bR_att(t,a){ return bR_att_abaque(t,a) * K_MANUEL_ATT; }
-function bR_att_abaque(t,a){
+function bR_att(t,a){
   if(a<=AC_ATT[0].a){const c=AC_ATT[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   if(a>=AC_ATT[AC_ATT.length-1].a){const c=AC_ATT[AC_ATT.length-1];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   for(let i=0;i<AC_ATT.length-1;i++){
@@ -6595,7 +6602,11 @@ function mF_att(m){ return L([[550,0.881],[575,0.895],[600,0.911],[625,0.926],
 // ce qui se voyait a l'oeil sur le panneau vent. Le pas de 1 kt supprime ce
 // biais ; le trait est desormais parallele aux courbes a 0,2 % pres.
 function wF_att(k,d){
-  if(d==="face") return L([[0,1.0000],[1,0.9814],[2,0.9579],[3,0.9352],[4,0.9128],[5,0.8893],[6,0.8663],[7,0.8436],[8,0.8208],[9,0.7974],[10,0.7737],[11,0.7563],[12,0.7394],[13,0.7213],[14,0.7043],[15,0.6873],[16,0.6734],[17,0.6601],[18,0.6468],[19,0.6332],[20,0.6215]],k);
+  // Vent de face : la courbe imprimee, dont la perte est majoree par le
+  // coefficient de calage sur l'exemple du manuel (voir plus haut). A vent
+  // nul le facteur vaut exactement 1, le trace part donc bien du niveau de
+  // sortie du panneau masse, sans decrochement au bord du panneau.
+  if(d==="face") return 1 - K_VENT_ATT*(1 - L([[0,1.0000],[1,0.9814],[2,0.9579],[3,0.9352],[4,0.9128],[5,0.8893],[6,0.8663],[7,0.8436],[8,0.8208],[9,0.7974],[10,0.7737],[11,0.7563],[12,0.7394],[13,0.7213],[14,0.7043],[15,0.6873],[16,0.6734],[17,0.6601],[18,0.6468],[19,0.6332],[20,0.6215]],k));
   return L([[0,1.0],[2,1.072],[4,1.143],[6,1.215],[8,1.286],[10,1.358],[12,1.430],[14,1.501],[16,1.573],[18,1.644],[20,1.716]],k);
 }
 
@@ -6855,8 +6866,8 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   texte(`${w} kt`, borne(xW, x0kt+demi(`${w} kt`), wfpx_a(20,CW)-demi(`${w} kt`)), y_in-6, "center");
   // Le calage sur les exemples du manuel decale le trace sous la courbe
   // d'altitude : on le dit, pour qu'il ne passe pas pour une erreur de lecture.
-  if(K_MANUEL_ATT !== 1){
-    texte(`calage exemples manuel ×${K_MANUEL_ATT.toFixed(3).replace(".",",")}`,
+  if(K_VENT_ATT !== 1){
+    texte(`vent : calage exemples manuel ×${K_VENT_ATT.toFixed(3).replace(".",",")}`,
           xG+8, Math.round(CA.g1_y_top*CW/IMG_W_ATT)-fs*0.5, "left", Math.round(fs*0.72));
   }
 
@@ -10952,8 +10963,7 @@ function L(pts,x){
   if(x>=pts[pts.length-1][0])return pts[pts.length-1][1];
   for(let i=0;i<pts.length-1;i++){if(x>=pts[i][0]&&x<=pts[i+1][0]){const t=(x-pts[i][0])/(pts[i+1][0]-pts[i][0]);return pts[i][1]+t*(pts[i+1][1]-pts[i][1]);}}
 }
-function bR(t,a){ return bR_abaque(t,a) * K_MANUEL_DEC; }
-function bR_abaque(t,a){
+function bR(t,a){
   if(a<=AC[0].a){const c=AC[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   if(a>=AC[AC.length-1].a){const c=AC[AC.length-1];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   for(let i=0;i<AC.length-1;i++){if(a>=AC[i].a&&a<=AC[i+1].a){const tt=(a-AC[i].a)/(AC[i+1].a-AC[i].a);const d1=L(AC[i].T.map((x,j)=>[x,AC[i].D[j]]),t);const d2=L(AC[i+1].T.map((x,j)=>[x,AC[i+1].D[j]]),t);return d1+tt*(d2-d1);}}
@@ -10995,7 +11005,11 @@ function mF(m){return L([[550,.6492],[575,.6850],[600,.7281],[625,.7753],[650,.8
 // ce qui se voyait a l'oeil sur le panneau vent. Le pas de 1 kt supprime ce
 // biais ; le trait est desormais parallele aux courbes a 0,2 % pres.
 function wF(k,d){
-  if(d==="face")return L([[0,1.0000],[1,0.9814],[2,0.9579],[3,0.9352],[4,0.9128],[5,0.8893],[6,0.8663],[7,0.8436],[8,0.8208],[9,0.7974],[10,0.7737],[11,0.7563],[12,0.7394],[13,0.7213],[14,0.7043],[15,0.6873],[16,0.6734],[17,0.6601],[18,0.6468],[19,0.6332],[20,0.6215]],k);
+  // Vent de face : la courbe imprimee, dont la perte est majoree par le
+  // coefficient de calage sur l'exemple du manuel (voir plus haut). A vent
+  // nul le facteur vaut exactement 1, le trace part donc bien du niveau de
+  // sortie du panneau masse, sans decrochement au bord du panneau.
+  if(d==="face") return 1 - K_VENT_DEC*(1 - L([[0,1.0000],[1,0.9814],[2,0.9579],[3,0.9352],[4,0.9128],[5,0.8893],[6,0.8663],[7,0.8436],[8,0.8208],[9,0.7974],[10,0.7737],[11,0.7563],[12,0.7394],[13,0.7213],[14,0.7043],[15,0.6873],[16,0.6734],[17,0.6601],[18,0.6468],[19,0.6332],[20,0.6215]],k));
   return L([[0,1.0],[2,1.072],[4,1.143],[6,1.215],[8,1.286],[10,1.358],[12,1.430],[14,1.501],[16,1.573],[18,1.644],[20,1.716]],k);
 }
 // Panneau obstacle du decollage : distance a 50 ft en fonction du roulement.
@@ -11156,8 +11170,8 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
   texte(eT, borne(pt1x, xG+demi(eT), tpx(40,CW)-demi(eT)), y_axe-6, "center");
   texte(eM, borne(pt2x, x750+demi(eM), mpx(550,CW)-demi(eM)), y_axe-6, "center");
   texte(eW, borne(pt3x, x0kt+demi(eW), wfpx(20,CW)-demi(eW)), y_axe-6, "center");
-  if(K_MANUEL_DEC !== 1){
-    texte(`calage exemples manuel ×${K_MANUEL_DEC.toFixed(3).replace(".",",")}`,
+  if(K_VENT_DEC !== 1){
+    texte(`vent : calage exemples manuel ×${K_VENT_DEC.toFixed(3).replace(".",",")}`,
           xG+8, yTop12-fs*0.5, "left", Math.round(fs*0.72));
   }
   texte(`${Math.round(idx3/5)*5} m`, x0ft-r-5, Math.max(rpy(idx3,CW)+fs, yPlaf5+fs), "right");
@@ -13041,7 +13055,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-27';
+const APP_VERSION = '12-26-28';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
