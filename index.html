@@ -7846,31 +7846,56 @@ try{
 // Calcule la FORME MOYENNE du faisceau a partir des courbes calibrees.
 // Retourne {dy_left:0, dy_mid:<moyenne>, dy_right:<moyenne>} (en pixels image).
 // Cette forme s'applique en translation verticale a partir de n'importe quel point d'entree.
-function getGuideShape(){
+// Forme du faisceau du panneau masse A LA HAUTEUR D'ENTREE yIn (pixels image).
+//
+// Les courbes de ce panneau ne sont PAS paralleles entre elles : sur la planche
+// 2012, le gain apporte par l'allegement vaut -193 px en bas de panneau et
+// -262 px en haut. Prendre la forme MOYENNE du faisceau produit donc un trace
+// qui n'est parallele a aucune des courbes imprimees, et qui s'en ecarte
+// d'autant plus qu'on entre haut ou bas dans le panneau.
+//
+// On interpole donc entre les deux courbes stockees qui encadrent yIn. Au-dela
+// des courbes extremes, on extrapole, mais en bornant le facteur pour ne pas
+// diverger loin du faisceau releve.
+//
+// yIn absent (anciens appels, dont mF_mon) : on retombe sur la moyenne.
+function getGuideShape(yIn){
   if(!GUIDE_CURVES || GUIDE_CURVES.length === 0){
     return {dy_left: 0, dy_mid: 30, dy_right: 90};
   }
-  let sumMid = 0, sumRight = 0, n = 0;
-  GUIDE_CURVES.forEach(c => {
-    const yL = c.y_left;
-    const yM = (c.y_mid != null ? c.y_mid : (c.y_left + c.y_right)/2);
-    const yR = c.y_right;
-    sumMid   += (yM - yL);
-    sumRight += (yR - yL);
-    n++;
-  });
+  const G = GUIDE_CURVES.map(c => ({
+    yL: c.y_left,
+    dM: (c.y_mid != null ? c.y_mid : (c.y_left + c.y_right)/2) - c.y_left,
+    dR: c.y_right - c.y_left,
+  })).sort((p,q) => p.yL - q.yL);
+
+  if(yIn == null || G.length < 2){
+    let sM = 0, sR = 0;
+    G.forEach(g => { sM += g.dM; sR += g.dR; });
+    return {dy_left: 0, dy_mid: sM/G.length, dy_right: sR/G.length};
+  }
+  let a = G[0], b = G[G.length-1];
+  if(yIn <= a.yL)            { b = G[1]; }
+  else if(yIn >= b.yL)       { a = G[G.length-2]; }
+  else {
+    for(let i=0; i<G.length-1; i++){
+      if(yIn >= G[i].yL && yIn <= G[i+1].yL){ a = G[i]; b = G[i+1]; break; }
+    }
+  }
+  const u = (b.yL === a.yL) ? 0
+          : Math.max(-0.6, Math.min(1.6, (yIn - a.yL) / (b.yL - a.yL)));
   return {
     dy_left:  0,
-    dy_mid:   n > 0 ? sumMid   / n : 30,
-    dy_right: n > 0 ? sumRight / n : 90,
+    dy_mid:   a.dM + u*(b.dM - a.dM),
+    dy_right: a.dR + u*(b.dR - a.dR),
   };
 }
 
 // Renvoie le delta Y (pixels image) a appliquer au point d'entree pour atteindre
 // la fraction f le long du panel 2 (f=0 -> entree gauche, f=1 -> sortie droite).
 // Interpolation Lagrange quadratique sur les 3 points (f=0, 0.5, 1) de la forme moyenne.
-function guideDyAt(f){
-  const sh = getGuideShape();
+function guideDyAt(f, yIn){
+  const sh = getGuideShape(yIn);
   const x = f, x1 = 0, x2 = 0.5, x3 = 1;
   const L1 = ((x-x2)*(x-x3))/((x1-x2)*(x1-x3));
   const L2 = ((x-x1)*(x-x3))/((x2-x1)*(x2-x3));
@@ -7948,14 +7973,14 @@ const AC_MON = [
   {a:14000, T:[-30,-20,-10,0,10,20,30,40], D:[152, 98, 45,  0,  0,  0,  0,  0]},  // taux nul des -1,6 degC
 ];
 // Calage sur l'exemple publie du manuel 2012 (2100 ft / +20 degC / 700 kg ->
-// 640 ft/min). La lecture des courbes de la planche donne 651 ft/min : comme
+// 640 ft/min). La lecture des courbes de la planche donne 655 ft/min : comme
 // sur les abaques de decollage et d'atterrissage, le chiffre publie et les
 // courbes imprimees ne coincident pas exactement. La planche de montee ne
 // portant AUCUN trace d'exemple, rien ne permet d'attribuer l'ecart a un
 // panneau plutot qu'a l'autre : le coefficient porte donc sur le taux de base.
 // Il va ici dans le sens CONSERVATEUR, puisqu'il REDUIT le taux de montee.
 // Le mettre a 1 ramene l'application sur les courbes imprimees.
-const K_MANUEL_MON = 0.98247;
+const K_MANUEL_MON = 0.97331;
 function bR_mon(t,a){ return bR_mon_abaque(t,a) * K_MANUEL_MON; }
 function bR_mon_abaque(t,a){
   if(a<=AC_MON[0].a){const c=AC_MON[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
@@ -7995,7 +8020,7 @@ function bR_mon_abaque(t,a){
 // Calcul du GAIN de taux (en ft/min) du au facteur masse panel 2.
 // Renvoie une valeur ADDITIVE : taux_corrige = bR_mon + mGain_mon(m).
 // Utilise les courbes guides calibrees du faisceau panel 2.
-function mGain_mon(m){
+function mGain_mon(m, base){
   if(typeof GUIDE_CURVES === 'undefined' || !GUIDE_CURVES || GUIDE_CURVES.length < 1){
     // Fallback : approximation lineaire conservateur (~0.030 ft/min par kg en-dessous de 750)
     return 30 * (750 - m) / 50;  // +30 ft/min par 50 kg en moins
@@ -8007,11 +8032,13 @@ function mGain_mon(m){
   const x_m_img = CM.mpx_750 + (750-m)/200 * (CM.mpx_550 - CM.mpx_750);
   const f_m = Math.max(0, Math.min(1, (x_m_img - x_left) / (x_right - x_left)));
   // Delta Y (en pixels image, negatif = montee = gain de taux)
-  const dy_img = guideDyAt(f_m);
-  // Conversion px -> ft/min via l'echelle Y droite
-  const yIn  = CM.rpy_0    != null ? CM.rpy_0    : 1073;
+  // Hauteur d'entree dans le panneau, en pixels image : c'est elle qui
+  // designe la courbe du faisceau a suivre (voir getGuideShape).
+  const y0   = CM.rpy_0    != null ? CM.rpy_0    : 1073;
   const yTop = CM.rpy_1500 != null ? CM.rpy_1500 : 308;
-  const py_per_ftmin = (yIn - yTop) / 1500;
+  const py_per_ftmin = (y0 - yTop) / 1500;
+  const y_entree = (base != null) ? (y0 - base*py_per_ftmin) : null;
+  const dy_img = guideDyAt(f_m, y_entree);
   // Gain en ft/min : -dy_img / py_per_ftmin (positif si la courbe monte)
   return -dy_img / py_per_ftmin;
 }
@@ -8069,7 +8096,7 @@ function computeMontee(){
 
   const isa  = Math.round(t - (15-(a/1000)*1.98));
   const base = bR_mon(t, a);
-  const gain = mGain_mon(m);
+  const gain = mGain_mon(m, base);
   const taux = Math.max(0, Math.round((base + gain) / 10) * 10);
   const taux_ms = (taux * 0.00508).toFixed(1);
 
@@ -8168,7 +8195,7 @@ function drawMontee(t, a, m, taux){
   for(let k=0; k<=N; k++){
     const f = (k / N) * f_m;  // de 0 a f_m
     const x_canvas = x_p2_left + f * xRange;
-    const dy_img = guideDyAt(f);
+    const dy_img = guideDyAt(f, y_p1_panel2 / sc);
     const y_canvas = y_p1_panel2 + dy_img * sc;
     if(k===0) ctx.moveTo(x_canvas, y_canvas);
     else      ctx.lineTo(x_canvas, y_canvas);
@@ -8176,7 +8203,7 @@ function drawMontee(t, a, m, taux){
   ctx.stroke();
 
   // Point P2 : intersection du faisceau translate avec la verticale de la masse
-  const dy_at_m = guideDyAt(f_m);
+  const dy_at_m = guideDyAt(f_m, y_p1_panel2 / sc);
   const y_p2 = y_p1_panel2 + dy_at_m * sc;
   ctx.fillStyle = RED;
   ctx.beginPath(); ctx.arc(x_m, y_p2, r, 0, Math.PI*2); ctx.fill();
@@ -13100,7 +13127,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-29';
+const APP_VERSION = '12-26-30';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
