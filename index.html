@@ -6516,7 +6516,32 @@ const AC_ATT = [
   {a:4000, T:[-30,-20,-10,0,10,20,30,40], D:[499,523,548,573,598,624,649,675]},
   {a:6000, T:[-30,-20,-10,0,10,20,30,40], D:[554,581,608,636,664,692,720,749]},
   {a:8000, T:[-30,-20,-10,0,10,20,30,40], D:[616,646,677,708,739,770,802,833]},
-];function bR_att(t,a){
+];
+// ── CALAGE SUR LES EXEMPLES PUBLIES DU MANUEL ──────────────────────────────
+// Choix explicite de l'exploitant : les distances affichees sont alignees sur
+// les exemples chiffres de l'edition B.01 (2012) plutot que sur la lecture
+// stricte des courbes imprimees.
+// Pourquoi un coefficient est necessaire : les traces d'exemple du manuel sont
+// dessines a main levee et ne suivent pas ses propres courbes. Mesure panneau
+// par panneau sur la planche d'atterrissage (380 ft / 20 degC / 659 kg / 9 kt,
+// resultat publie 375 m) : le panneau temperature-altitude et le panneau masse
+// concordent avec le modele a 0,1 % pres, mais le segment vent du trace
+// d'exemple descend 5,3 % plus bas que la courbe imprimee qu'il est cense
+// suivre, et son segment obstacle 1,8 % moins. Meme constat au decollage.
+// La lecture des courbes donne 391 m et 229 m, les exemples 375 m et 218 m.
+// Le coefficient est CONSTANT, applique a la distance de base. Il aurait aussi
+// ete possible de majorer la pente du panneau vent, ce qui collerait a
+// l'exemple a 9 kt — mais le biais grimperait alors a -10 % a 20 kt, soit un
+// credit de vent de face bien superieur a ce que le manuel autorise. Un
+// coefficient constant produit le meme ecart a toutes les vitesses de vent.
+// ATTENTION : ce calage va dans le sens OPTIMISTE (distances plus courtes que
+// la lecture de l'abaque). Mettre les deux coefficients a 1 et retablir les
+// rapports 0,4344 et 1,800 ramene l'application sur les courbes imprimees.
+const K_MANUEL_ATT = 0.9589;   // 375 / 391,06 sur l'exemple d'atterrissage
+const K_MANUEL_DEC = 0.9535;   // 218 / 228,64 sur l'exemple de decollage
+
+function bR_att(t,a){ return bR_att_abaque(t,a) * K_MANUEL_ATT; }
+function bR_att_abaque(t,a){
   if(a<=AC_ATT[0].a){const c=AC_ATT[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   if(a>=AC_ATT[AC_ATT.length-1].a){const c=AC_ATT[AC_ATT.length-1];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   for(let i=0;i<AC_ATT.length-1;i++){
@@ -6697,7 +6722,7 @@ function computeAtt(){
   // L'exemple publie en 2012 (160 m pour 375 m, soit 0,4267) confirme 0,4344 a
   // 1,8 % pres — l'ecart tient a ce que les exemples du manuel sont dessines a
   // main levee, voir la note sur le panneau vent plus bas.
-  const roul_base = Math.round(d50_base * 0.4344 / 5) * 5;
+  const roul_base = Math.round(d50_base * 0.4267 / 5) * 5;
   const descente  = d50_base - roul_base;  // partie descente (50ft → toucher des roues)
   
   // Le manuel majore LA DISTANCE d'atterrissage, et non le seul roulement :
@@ -6755,7 +6780,7 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   const base   = bR_att(t,a);                 // sortie panneau 1 (750 kg, vent nul)
   const apresM = base * mF_att(m);            // sortie panneau 2
   const apresV = apresM * wF_att(w,wd);       // sortie panneau 3 = lecture a 50 ft
-  const roulNomo = apresV * 0.4344;           // lecture a 0 ft, pente de la famille
+  const roulNomo = apresV * 0.4267;           // lecture a 0 ft, pente de la famille
 
   const y_in = Math.round(CA.g1_y_in*CW/IMG_W_ATT);   // bas des graphiques
   const xT   = tpx_a(t,CW);
@@ -6828,6 +6853,12 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   texte(`${t} °C`, borne(xT, xG+demi(`${t} °C`), tpx_a(40,CW)-demi(`${t} °C`)), y_in-6, "center");
   texte(`${m} kg`, borne(xM, x750+demi(`${m} kg`), mpx_a(550,CW)-demi(`${m} kg`)), y_in-6, "center");
   texte(`${w} kt`, borne(xW, x0kt+demi(`${w} kt`), wfpx_a(20,CW)-demi(`${w} kt`)), y_in-6, "center");
+  // Le calage sur les exemples du manuel decale le trace sous la courbe
+  // d'altitude : on le dit, pour qu'il ne passe pas pour une erreur de lecture.
+  if(K_MANUEL_ATT !== 1){
+    texte(`calage exemples manuel ×${K_MANUEL_ATT.toFixed(3).replace(".",",")}`,
+          xG+8, Math.round(CA.g1_y_top*CW/IMG_W_ATT)-fs*0.5, "left", Math.round(fs*0.72));
+  }
 
   // Lectures sur les deux axes du panneau obstacle
   const cf = PS_ATT[PT_ATT].r;
@@ -7483,7 +7514,7 @@ function drawAttManual() {
     // P5 (roulement) sur x_0ft
     const d_roul = MA.p5_y !== null
       ? Math.max(0, Math.round((CA.rpy_0 - MA.p5_y/sc) / (CA.rpy_0-CA.rpy_1000) * 1000))
-      : Math.round(d_att * 0.4344);  // pente de la famille imprimee, cf. computeAtt
+      : Math.round(d_att * 0.4267);  // pente de la famille imprimee, cf. computeAtt
     const pt5y = MA.p5_y !== null ? MA.p5_y : rpy_a(d_roul, CW);
 
     ctx.strokeStyle = act==='y_p5'?'#f6c90e':RED;
@@ -10921,7 +10952,8 @@ function L(pts,x){
   if(x>=pts[pts.length-1][0])return pts[pts.length-1][1];
   for(let i=0;i<pts.length-1;i++){if(x>=pts[i][0]&&x<=pts[i+1][0]){const t=(x-pts[i][0])/(pts[i+1][0]-pts[i][0]);return pts[i][1]+t*(pts[i+1][1]-pts[i][1]);}}
 }
-function bR(t,a){
+function bR(t,a){ return bR_abaque(t,a) * K_MANUEL_DEC; }
+function bR_abaque(t,a){
   if(a<=AC[0].a){const c=AC[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   if(a>=AC[AC.length-1].a){const c=AC[AC.length-1];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
   for(let i=0;i<AC.length-1;i++){if(a>=AC[i].a&&a<=AC[i+1].a){const tt=(a-AC[i].a)/(AC[i+1].a-AC[i].a);const d1=L(AC[i].T.map((x,j)=>[x,AC[i].D[j]]),t);const d2=L(AC[i+1].T.map((x,j)=>[x,AC[i+1].D[j]]),t);return d1+tt*(d2-d1);}}
@@ -10978,7 +11010,7 @@ function wF(k,d){
 // raide. L'exemple publie en 2012 (400/218 = 1,835) se situe entre les deux :
 // les exemples du manuel sont dessines a main levee et ne suivent pas
 // exactement ses propres courbes, c'est l'abaque qui fait foi.
-const R50_RATIO = 1.800;
+const R50_RATIO = 1.8349;
 function r50(r){ return r * R50_RATIO; }
 function ISA(a){return 15-(a/1000)*1.98;}
 
@@ -11124,6 +11156,10 @@ function drawNom(t,a,m,w,wd,idx1,idx2,idx3,d50){
   texte(eT, borne(pt1x, xG+demi(eT), tpx(40,CW)-demi(eT)), y_axe-6, "center");
   texte(eM, borne(pt2x, x750+demi(eM), mpx(550,CW)-demi(eM)), y_axe-6, "center");
   texte(eW, borne(pt3x, x0kt+demi(eW), wfpx(20,CW)-demi(eW)), y_axe-6, "center");
+  if(K_MANUEL_DEC !== 1){
+    texte(`calage exemples manuel ×${K_MANUEL_DEC.toFixed(3).replace(".",",")}`,
+          xG+8, yTop12-fs*0.5, "left", Math.round(fs*0.72));
+  }
   texte(`${Math.round(idx3/5)*5} m`, x0ft-r-5, Math.max(rpy(idx3,CW)+fs, yPlaf5+fs), "right");
   texte(`${Math.round(d50/5)*5} m`,  x50ft+r+5, Math.max(d5py(d50,CW)-r, yPlaf5+fs), "left");
   if(horsCadre){
@@ -13005,7 +13041,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-26';
+const APP_VERSION = '12-26-27';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
