@@ -757,6 +757,19 @@ canvas{display:block;max-width:100%;}
 #centrage-side > .card{margin:0;}
 /* L'abaque garde sa taille propre et reste centre dans sa colonne. */
 #centrage-right > #centrage-canvas-wrap{min-width:0;}
+/* L'abaque colle sous le bandeau pendant qu'on regle les curseurs a sa droite.
+   RESERVE A L'ORDINATEUR : en dessous de 861 px la colonne de droite passe
+   sous l'abaque, et un conteneur collant laisserait les resultats defiler
+   par-dessus le nomogramme. Ces deux declarations etaient auparavant un style
+   en ligne sur le div, qui l'emporte sur toute regle de feuille de style : la
+   regle mobile « position:static » ne s'appliquait donc jamais.
+   align-self est ici pour la meme raison : en colonne il retrecissait la carte
+   de l'abaque par rapport aux autres (312 px contre 370 sur un iPhone). */
+@media(min-width:861px){
+  #centrage-right > #centrage-canvas-wrap{
+    align-self:start;position:sticky;top:calc(var(--bandeau-colle,0px) + 12px);
+  }
+}
 #centrage-right > #centrage-canvas-wrap > canvas{margin-left:auto;margin-right:auto;}
 /* Pas assez de largeur pour deux colonnes : les résultats passent sous l'abaque */
 @media(max-width:1200px){ #centrage-right{grid-template-columns:1fr;} }
@@ -2776,7 +2789,7 @@ canvas{display:block;max-width:100%;}
     </div>
     <!-- Colonne droite : abaque de centrage + résultats à sa droite -->
     <div id="centrage-right">
-      <div id="centrage-canvas-wrap" style="align-self:start;position:sticky;top:calc(var(--bandeau-colle,0px) + 12px);"><canvas id="cv-centrage"></canvas></div>
+      <div id="centrage-canvas-wrap"><canvas id="cv-centrage"></canvas></div>
         <div id="centrage-side">
           <div class="card" id="card-resultats-centrage" style="margin:0;">
             <h3>Résultats centrage</h3>
@@ -11202,12 +11215,37 @@ function adminResetAll() {
   location.reload();
 }
 
-// Fermer en cliquant sur l'overlay (init apres chargement DOM)
-document.addEventListener('DOMContentLoaded', function() {
-  const overlay = document.getElementById('admin-overlay');
-  if (overlay) overlay.addEventListener('click', function(e) {
-    if (e.target === this) closeAdmin();
+// Fermeture d'une fenetre modale par clic sur le fond, en plus de son bouton
+// Fermer. Les clics DANS la boite blanche ont pour cible un de ses descendants,
+// jamais l'overlay lui-meme, et ne declenchent donc rien.
+//
+// La cible du mousedown est memorisee : il faut que le clic COMMENCE et
+// FINISSE sur le fond. Sans cela, selectionner du texte dans la fenetre et
+// relacher la souris en dehors la fermerait — le navigateur emet alors un
+// « click » dont la cible est l'ancetre commun, c'est-a-dire l'overlay. Le
+// panneau Admin contient des champs de saisie : la saisie en cours serait
+// perdue sur un simple glissement de souris.
+function fermerAuClicExterieur(id, fermer) {
+  const ov = document.getElementById(id);
+  if (!ov || ov._clicExterieurLie) return;
+  let depart = null;
+  ov.addEventListener('mousedown', e => { depart = e.target; });
+  ov.addEventListener('click', e => {
+    const surLeFond = (e.target === ov && depart === ov);
+    depart = null;
+    if (surLeFond) fermer();
   });
+  ov._clicExterieurLie = true;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Panneau Admin : le comportement existait deja, mais sans la garde du
+  // mousedown ci-dessus.
+  fermerAuClicExterieur('admin-overlay', closeAdmin);
+  // Les trois fenetres d'information de la page de connexion ne l'avaient pas.
+  fermerAuClicExterieur('privacy-modal', hidePrivacyPolicy);
+  fermerAuClicExterieur('legal-modal',   hideLegalInfo);
+  fermerAuClicExterieur('profile-modal', hideProfile);
   // QNH par défaut 1013 -> ZP = élévation aérodrome (affiché dès le chargement)
   // Initialiser tous les paramètres par défaut au lancement
   setTimeout(resetVol, 200);
@@ -11543,7 +11581,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-39';
+const APP_VERSION = '12-26-40';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
