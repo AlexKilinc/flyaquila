@@ -924,92 +924,58 @@ canvas{display:block;max-width:100%;}
   justify-content: center;
 }
 
-.dec-piste-inline {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  flex-wrap: nowrap;
+/* ===== BLOC RESULTATS DES PERFORMANCES : deux cartes cote a cote =====
+   La distance calculee et la piste necessaire avec marge sont deux grandeurs
+   de meme rang : l'une est la performance de l'abaque, l'autre la longueur a
+   comparer au terrain. Elles etaient presentees l'une en tres grand au-dessus
+   de l'autre en petit, ce qui hierarchisait a tort. Elles sont desormais de
+   meme taille, cote a cote, et les boutons de marge passent dessous sur toute
+   la largeur puisqu'ils commandent la carte de droite.
+   Prefixe pf- : .res-box appartient deja aux resultats de masse et centrage.
+   La carte de droite porte une bordure rouge-rose epaisse et un halo : c'est
+   la valeur operationnelle, celle qu'on confronte a la piste disponible. */
+.pf-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;}
+.pf-res{
+  border-radius:10px;padding:13px 10px;text-align:center;
+  display:flex;flex-direction:column;justify-content:center;min-height:148px;
 }
-.dec-piste-left { flex: 1; min-width: 0; max-width: 180px; }
-.dec-piste-right {
-  flex: 1;
-  background: #f7f8fa;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 8px 14px;
-  text-align: center;
-  min-width: 140px;
-}
-.dec-piste-label {
-  font-size: 11px;
-  color: #718096;
-  margin-bottom: 2px;
-  line-height: 1.3;
-}
-@media (max-width: 480px) {
-  .dec-piste-inline {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .dec-piste-left { max-width: 100%; }
-  .dec-piste-right { min-width: 100%; }
-}
-
-/* Atterrissage résultats + piste en ligne */
-.att-piste-inline {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  flex-wrap: nowrap;
-}
-.att-piste-left { flex: 1; min-width: 0; max-width: 180px; }
-.att-piste-right {
-  flex: 1;
-  background: #f7f8fa;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 8px 14px;
-  text-align: center;
-  min-width: 140px;
-}
-.att-piste-label {
-  font-size: 11px;
-  color: #718096;
-  margin-bottom: 2px;
-  line-height: 1.3;
-}
+.pf-tit{font-size:11px;font-weight:700;text-transform:uppercase;
+        letter-spacing:.3px;margin-bottom:5px;line-height:1.25;}
+.pf-ligne{display:flex;align-items:baseline;justify-content:center;gap:5px;}
+.pf-val{font-size:40px;font-weight:900;color:#1a1a2e;line-height:1;}
+.pf-u{font-size:15px;color:#718096;font-weight:600;}
+.pf-sub{font-size:10.5px;color:#718096;margin-top:7px;}
+/* Carte de gauche : la performance brute lue sur l'abaque. */
+.pf-brut{background:#f0fff4;border:2px solid #38a169;}
+.pf-brut .pf-tit{color:#38a169;}
+/* Carte de droite : mise en avant, c'est la longueur de piste exigee. */
+.pf-marge{background:#fff5f7;border:2.5px solid #e94560;
+          box-shadow:0 2px 10px rgba(233,69,96,.22);}
+.pf-marge .pf-tit{color:#e94560;}
+.pf-marges{margin-top:11px;display:flex;align-items:center;gap:10px;}
+.pf-marges-lbl{font-size:11px;color:#718096;white-space:nowrap;}
 .piste-marge-btn {
-  padding: 5px 6px !important;
-  font-size: 11px !important;
+  padding: 7px 6px !important;
+  font-size: 12px !important;
   min-height: 34px !important;
   flex: 1;
 }
 .piste-marge-row {
   display: flex;
-  gap: 4px;
+  gap: 5px;
   width: 100%;
 }
-/* Mobile: marge + résultat sur 2 lignes */
+/* Telephone : les deux cartes RESTENT cote a cote, verifie jusqu'a 360 px.
+   Seuls le corps des chiffres et les hauteurs sont reduits, et le libelle
+   « Marge de securite » passe au-dessus des boutons. */
 @media (max-width: 480px) {
-  .att-piste-inline {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .att-piste-left {
-    max-width: 100%;
-  }
-  .att-piste-right {
-    min-width: 100%;
-  }
-  .piste-marge-row {
-    justify-content: center;
-  }
-  .piste-marge-btn {
-    flex: 0 1 60px !important;
-    min-width: 50px !important;
-  }
+  .pf-duo{gap:8px;}
+  .pf-res{min-height:132px;padding:11px 7px;}
+  .pf-tit{font-size:9.5px;}
+  .pf-val{font-size:30px;}
+  .pf-u{font-size:12px;}
+  .pf-sub{font-size:9px;margin-top:5px;}
+  .pf-marges{flex-direction:column;align-items:stretch;gap:5px;}
 }
 
 /* Historique modal */
@@ -2677,42 +2643,33 @@ canvas{display:block;max-width:100%;}
 
       <div class="card">
         <h3>Résultat distance de décollage</h3>
-        <!-- Résultat principal : Distance décollage 50ft -->
-        <div style="background:#fff8f0;border:2px solid #e94560;border-radius:10px;padding:14px;text-align:center;margin-bottom:12px;">
-          <div style="font-size:12px;color:#e94560;font-weight:600;text-transform:uppercase;margin-bottom:4px;">Distance de Décollage 50ft</div>
-          <div style="display:flex;align-items:baseline;justify-content:center;gap:6px;">
-            <div style="font-size:42px;font-weight:900;color:#1a1a2e;" id="res50">—</div>
-            <div style="font-size:16px;color:#718096;font-weight:600;">m</div>
+        <!-- Les deux resultats cote a cote : distance 50 ft et piste exigee -->
+        <div class="pf-duo">
+          <div class="pf-res pf-brut">
+            <div class="pf-tit">Distance de décollage 50 ft</div>
+            <div class="pf-ligne"><span class="pf-val" id="res50">—</span><span class="pf-u">m</span></div>
+            <div class="pf-sub">dont roulement :&nbsp;<strong id="resRoul">—</strong>&nbsp;m</div>
           </div>
-          <div style="font-size:11px;color:#718096;margin-top:6px;">
-            dont roulement : <strong id="resRoul">—</strong> m
+          <div class="pf-res pf-marge">
+            <div class="pf-tit">Piste nécessaire<br>avec marge ×<span id="dec-marge-lbl">1.30</span></div>
+            <div class="pf-ligne"><span class="pf-val" id="piste-nec-dec">—</span><span class="pf-u">m</span></div>
+            <div class="pf-sub">= distance 50 ft × marge</div>
           </div>
         </div>
+        <div class="pf-marges">
+          <div class="pf-marges-lbl">Marge de sécurité</div>
+          <div class="piste-marge-row">
+            <button class="piste-btn piste-marge-btn"    id="dec-marge-15" onclick="setMargeDec(15)">15%</button>
+            <button class="piste-btn piste-marge-btn on" id="dec-marge-30" onclick="setMargeDec(30)">30%</button>
+            <button class="piste-btn piste-marge-btn"    id="dec-marge-50" onclick="setMargeDec(50)">50%</button>
+          </div>
+        </div>
+        <div style="height:1px;background:#e2e8f0;margin:12px 0 9px;"></div>
         <div class="det-row">
           <div>ISA <span id="detISA">—</span></div>
           <div>Masse ×<span id="detMF">—</span></div>
           <div>Vent ×<span id="detWF">—</span></div>
           <div>Piste ×<span id="detCF">—</span></div>
-        </div>
-        <div style="height:1px;background:#e2e8f0;margin:12px 0;"></div>
-        <!-- Longueur piste nécessaire avec marge -->
-        <div class="dec-piste-inline">
-          <div class="dec-piste-left">
-            <div style="font-size:11px;color:#718096;margin-bottom:4px;">Marge de sécurité</div>
-            <div class="piste-marge-row">
-              <button class="piste-btn piste-marge-btn"    id="dec-marge-15" onclick="setMargeDec(15)">15%</button>
-              <button class="piste-btn piste-marge-btn on" id="dec-marge-30" onclick="setMargeDec(30)">30%</button>
-              <button class="piste-btn piste-marge-btn"    id="dec-marge-50" onclick="setMargeDec(50)">50%</button>
-            </div>
-          </div>
-          <div class="dec-piste-right">
-            <div class="dec-piste-label">Piste nécessaire<br>(avec marges) <span style="color:#e94560;font-weight:700;">×<span id="dec-marge-lbl">1.30</span></span></div>
-            <div style="display:flex;align-items:baseline;justify-content:center;gap:5px;">
-              <div style="font-size:32px;font-weight:900;color:#1a1a2e;" id="piste-nec-dec">—</div>
-              <div style="font-size:14px;color:#718096;">m</div>
-            </div>
-            <div style="font-size:10px;color:#718096;margin-top:4px;">= Distance déc. 50ft × marge</div>
-          </div>
         </div>
         <div id="warnEl">▲ Distance &gt; 700m — vérifier la piste disponible</div>
         <div id="abqWarn" class="abq-warn"></div>
@@ -2800,18 +2757,18 @@ canvas{display:block;max-width:100%;}
 
             <!-- Départ -->
             <div style="margin-bottom:10px;">
-              <div style="font-size:10px;font-weight:700;color:#3182ce;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+              <div id="lbl-dep" style="font-size:10px;font-weight:700;color:#16213e;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
                 Au départ <span id="badge-dep" class="badge" style="font-size:11px;">—</span>
               </div>
               <div class="res-grid">
-                <div class="res-box filet-haut" id="rb-masse-dep" style="--filet:#3182ce;">
+                <div class="res-box filet-haut" id="rb-masse-dep" style="--filet:#16213e;">
                   <div class="rl">Masse départ</div>
-                  <div class="rv" id="rv-masse-dep" style="color:#3182ce;">—</div>
+                  <div class="rv" id="rv-masse-dep" style="color:#16213e;">—</div>
                   <div class="ru">kg</div>
                 </div>
-                <div class="res-box filet-haut" id="rb-cg-dep" style="--filet:#3182ce;">
+                <div class="res-box filet-haut" id="rb-cg-dep" style="--filet:#16213e;">
                   <div class="rl">CG départ</div>
-                  <div class="rv" id="rv-cg-dep" style="color:#3182ce;">—</div>
+                  <div class="rv" id="rv-cg-dep" style="color:#16213e;">—</div>
                   <div class="ru">mm</div>
                 </div>
               </div>
@@ -2819,18 +2776,18 @@ canvas{display:block;max-width:100%;}
 
             <!-- Arrivée -->
             <div>
-              <div style="font-size:10px;font-weight:700;color:#e94560;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+              <div id="lbl-arr" style="font-size:10px;font-weight:700;color:#3182ce;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
                 À l'arrivée <span id="badge-arr" class="badge" style="font-size:11px;">—</span>
               </div>
               <div class="res-grid">
-                <div class="res-box filet-haut" id="rb-masse-arr" style="--filet:#e94560;">
+                <div class="res-box filet-haut" id="rb-masse-arr" style="--filet:#3182ce;">
                   <div class="rl">Masse arrivée</div>
-                  <div class="rv" id="rv-masse-arr" style="color:#e94560;">—</div>
+                  <div class="rv" id="rv-masse-arr" style="color:#3182ce;">—</div>
                   <div class="ru">kg</div>
                 </div>
-                <div class="res-box filet-haut" id="rb-cg-arr" style="--filet:#e94560;">
+                <div class="res-box filet-haut" id="rb-cg-arr" style="--filet:#3182ce;">
                   <div class="rl">CG arrivée</div>
-                  <div class="rv" id="rv-cg-arr" style="color:#e94560;">—</div>
+                  <div class="rv" id="rv-cg-arr" style="color:#3182ce;">—</div>
                   <div class="ru">mm</div>
                 </div>
               </div>
@@ -3317,17 +3274,28 @@ canvas{display:block;max-width:100%;}
 
       <div class="card">
         <h3>Résultats &amp; Longueur de piste</h3>
-        <!-- Résultat principal : Distance att. 50ft -->
-        <div style="background:#f0fff4;border:2px solid #38a169;border-radius:10px;padding:14px;text-align:center;margin-bottom:12px;">
-          <div style="font-size:12px;color:#38a169;font-weight:600;text-transform:uppercase;margin-bottom:4px;">Distance atterrissage 50ft</div>
-          <div style="display:flex;align-items:baseline;justify-content:center;gap:6px;">
-            <div style="font-size:42px;font-weight:900;color:#1a1a2e;" id="att-res50">—</div>
-            <div style="font-size:16px;color:#718096;font-weight:600;">m</div>
+        <!-- Les deux resultats cote a cote : distance 50 ft et piste exigee -->
+        <div class="pf-duo">
+          <div class="pf-res pf-brut">
+            <div class="pf-tit">Distance atterrissage 50 ft</div>
+            <div class="pf-ligne"><span class="pf-val" id="att-res50">—</span><span class="pf-u">m</span></div>
+            <div class="pf-sub">dont roulement :&nbsp;<strong id="att-resRoul">—</strong>&nbsp;m</div>
           </div>
-          <div style="font-size:11px;color:#718096;margin-top:6px;">
-            dont roulement : <strong id="att-resRoul">—</strong> m
+          <div class="pf-res pf-marge">
+            <div class="pf-tit">Piste nécessaire<br>avec marge ×<span id="att-marge-lbl">1.30</span></div>
+            <div class="pf-ligne"><span class="pf-val" id="att-piste-nec">—</span><span class="pf-u">m</span></div>
+            <div class="pf-sub">= distance 50 ft × marge</div>
           </div>
         </div>
+        <div class="pf-marges">
+          <div class="pf-marges-lbl">Marge de sécurité</div>
+          <div class="piste-marge-row">
+            <button class="piste-btn piste-marge-btn"    id="att-marge-15" onclick="setMargeAtt(15)">15%</button>
+            <button class="piste-btn piste-marge-btn on" id="att-marge-30" onclick="setMargeAtt(30)">30%</button>
+            <button class="piste-btn piste-marge-btn"    id="att-marge-50" onclick="setMargeAtt(50)">50%</button>
+          </div>
+        </div>
+        <div style="height:1px;background:#e2e8f0;margin:12px 0 9px;"></div>
         <div class="det-row">
           <div>ISA <span id="att-detISA">—</span></div>
           <div>Masse ×<span id="att-detMF">—</span></div>
@@ -3338,26 +3306,6 @@ canvas{display:block;max-width:100%;}
           Gaz réduit · Volets 35° · Freins appliqués · Piste en dur sèche
         </div>
         <div id="att-abqWarn" class="abq-warn"></div>
-        <div style="height:1px;background:#e2e8f0;margin:12px 0;"></div>
-        <!-- Longueur piste nécessaire inline -->
-        <div class="att-piste-inline">
-          <div class="att-piste-left">
-            <div style="font-size:11px;color:#718096;margin-bottom:4px;">Marge de sécurité</div>
-            <div class="piste-marge-row">
-              <button class="piste-btn piste-marge-btn"    id="att-marge-15" onclick="setMargeAtt(15)">15%</button>
-              <button class="piste-btn piste-marge-btn on" id="att-marge-30" onclick="setMargeAtt(30)">30%</button>
-              <button class="piste-btn piste-marge-btn"    id="att-marge-50" onclick="setMargeAtt(50)">50%</button>
-            </div>
-          </div>
-          <div class="att-piste-right">
-            <div class="att-piste-label">Piste nécessaire<br>(avec marges) <span style="color:#e94560;font-weight:700;">×<span id="att-marge-lbl">1.30</span></span></div>
-            <div style="display:flex;align-items:baseline;justify-content:center;gap:5px;">
-              <div style="font-size:32px;font-weight:900;color:#1a1a2e;" id="att-piste-nec">—</div>
-              <div style="font-size:14px;color:#718096;">m</div>
-            </div>
-            <div style="font-size:10px;color:#718096;margin-top:4px;">= Distance att. 50ft × marge</div>
-          </div>
-        </div>
         <!-- Résultat longueur piste (hidden duplicate kept for compat) -->
         <div style="display:none;">
           <div style="background:#f7f8fa;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:10px;">
@@ -5723,6 +5671,22 @@ function updateCentrage(){
   const momArr=av.masse_vide*av.bras_vide+p1*BRAS_PILOTE+p2*BRAS_PASS+bag*BRAS_BAGAGE+kgArr*BRAS_ESSENCE;
   const cgDep=Math.round(momDep/mDep*1000);
   const cgArr=Math.round(momArr/mArr*1000);
+  // Code couleur du centrage, un seul jeu pour la carte des resultats et pour
+  // l'incrustation sur l'abaque :
+  //   navy      = bloc DEPART
+  //   bleu ciel = bloc ARRIVEE
+  //   rouge     = hors limites, ou que ce soit
+  //   vert      = le petit badge OK
+  // Auparavant le depart etait bleu et l'arrivee rouge-rose, si bien qu'une
+  // masse de 770 kg hors limites s'affichait en BLEU au depart, et une masse
+  // parfaitement dans le domaine en ROUGE a l'arrivee : la couleur ne disait
+  // rien du statut, elle ne disait que la phase de vol. Le rouge est desormais
+  // reserve au depassement, et il remplace la couleur du bloc des qu'il y en a
+  // un — libelle de section, filet et valeur ensemble.
+  const CG_COL_DEP  = '#16213e';   // navy
+  const CG_COL_ARR  = '#3182ce';   // bleu ciel
+  const CG_COL_HORS = '#e53e3e';   // rouge, deja la couleur du verdict du PDF
+
   // Format d'affichage EXPLICITE, et non plus deduit de la valeur. L'ancienne
   // regle « deux decimales si le nombre n'est pas entier » faisait afficher
   // « 747 » au depart et « 689.40 » a l'arrivee pour deux grandeurs de meme
@@ -5734,24 +5698,35 @@ function updateCentrage(){
   const setBox=(ib,iv,val,ok,color,dec)=>{
     const elv=document.getElementById(iv);
     const elb=document.getElementById(ib);
-    if(elv) elv.textContent = dec ? kg1(val) : Math.round(val).toLocaleString('fr-FR');
+    const teinte = ok ? (color||CG_COL_DEP) : CG_COL_HORS;
+    if(elv){
+      elv.textContent = dec ? kg1(val) : Math.round(val).toLocaleString('fr-FR');
+      /* La couleur de la valeur etait figee dans le style en ligne du HTML et
+         ne bougeait jamais. Elle suit maintenant le statut. */
+      elv.style.color = teinte;
+    }
     if(elb){
       /* className remplace toute la liste : filet-haut doit y rester, sinon
          la barre disparaitrait au premier calcul. */
       elb.className='res-box filet-haut '+(ok?'ok':'error');
-      elb.style.setProperty('--filet',color||'#3182ce');
+      elb.style.setProperty('--filet',teinte);
     }
   };
-  setBox('rb-masse-dep','rv-masse-dep',mDep,   mDep<=MTOW,                        '#3182ce', 1);
-  setBox('rb-cg-dep',   'rv-cg-dep',   cgDep,  cgDep>=CG_MIN&&cgDep<=CG_MAX,      '#3182ce', 0);
-  setBox('rb-masse-arr','rv-masse-arr',mArr,   mArr<=MTOW,                         '#e94560', 1);
-  setBox('rb-cg-arr',   'rv-cg-arr',   cgArr,  cgArr>=CG_MIN&&cgArr<=CG_MAX,       '#e94560', 0);
+  setBox('rb-masse-dep','rv-masse-dep',mDep,   mDep<=MTOW,                        CG_COL_DEP, 1);
+  setBox('rb-cg-dep',   'rv-cg-dep',   cgDep,  cgDep>=CG_MIN&&cgDep<=CG_MAX,      CG_COL_DEP, 0);
+  setBox('rb-masse-arr','rv-masse-arr',mArr,   mArr<=MTOW,                         CG_COL_ARR, 1);
+  setBox('rb-cg-arr',   'rv-cg-arr',   cgArr,  cgArr>=CG_MIN&&cgArr<=CG_MAX,       CG_COL_ARR, 0);
   const depOk=mDep<=MTOW&&cgDep>=CG_MIN&&cgDep<=CG_MAX;
   const arrOk=mArr<=MTOW&&cgArr>=CG_MIN&&cgArr<=CG_MAX;
   const bd=document.getElementById('badge-dep'),ba=document.getElementById('badge-arr');
   if(bd){bd.textContent=depOk?'✓ OK':'⚠ HORS LIMITES';bd.className='badge '+(depOk?'ok':'error');}
   if(ba){ba.textContent=arrOk?'✓ OK':'⚠ HORS LIMITES';ba.className='badge '+(arrOk?'ok':'error');}
-  drawCentrage(momDep,mDep,momArr,mArr,{cgDep:cgDep,cgArr:cgArr,depOk:depOk,arrOk:arrOk});
+  // Le libelle de section passe au rouge avec son bloc.
+  const ld=document.getElementById('lbl-dep'), la=document.getElementById('lbl-arr');
+  if(ld) ld.style.color = depOk ? CG_COL_DEP : CG_COL_HORS;
+  if(la) la.style.color = arrOk ? CG_COL_ARR : CG_COL_HORS;
+  drawCentrage(momDep,mDep,momArr,mArr,{cgDep:cgDep,cgArr:cgArr,depOk:depOk,arrOk:arrOk,
+                                        colDep:CG_COL_DEP,colArr:CG_COL_ARR,colHors:CG_COL_HORS});
   // Propage la masse calculée vers les onglets Décollage / Atterrissage
   if(typeof syncMassesFromCentrage === 'function') syncMassesFromCentrage();
 }
@@ -5776,9 +5751,14 @@ function drawCentrage(momDep,mDep,momArr,mArr,res){
   ctx.setTransform(k,0,0,k,0,0);
   ctx.imageSmoothingQuality='high';
   ctx.drawImage(CENTRAGE_IMG,0,0,W,H);
+  // Meme code couleur que la carte des resultats : navy au depart, bleu ciel a
+  // l'arrivee, rouge des qu'on sort du domaine. res peut etre absent lors d'un
+  // premier trace : on retombe alors sur les couleurs de bloc.
+  const cDep = (res && res.depOk===false) ? (res.colHors||'#e53e3e') : ((res&&res.colDep)||'#16213e');
+  const cArr = (res && res.arrOk===false) ? (res.colHors||'#e53e3e') : ((res&&res.colArr)||'#3182ce');
   const pts=[
-    {x:cx(momDep,scale),y:cy(mDep,scale),col:'#3182ce',lbl:'Depart'},
-    {x:cx(momArr,scale),y:cy(mArr,scale),col:'#e94560',lbl:'Arrivee'},
+    {x:cx(momDep,scale),y:cy(mDep,scale),col:cDep,lbl:'Depart'},
+    {x:cx(momArr,scale),y:cy(mArr,scale),col:cArr,lbl:'Arrivee'},
   ];
   ctx.strokeStyle='rgba(255,200,0,.7)';ctx.lineWidth=2;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);ctx.lineTo(pts[1].x,pts[1].y);ctx.stroke();
@@ -5812,11 +5792,13 @@ function kg1(v){ return v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximu
 
 function drawCentrageOverlay(ctx,cv,pts,mDep,mArr,res){
   const F_TIT='bold 13px Arial', F_VAL='bold 21px Arial', F_ST='bold 12px Arial';
+  const HORS = res.colHors || '#e53e3e';
   const items=[
     // Meme format que la carte des resultats : une decimale pour la masse,
-    // entier pour le centrage, separateur francais.
-    {p:pts[0],tit:'DÉPART', val:kg1(mDep)+' kg  ·  '+Math.round(res.cgDep)+' mm', ok:res.depOk, col:'#3182ce'},
-    {p:pts[1],tit:'ARRIVÉE',val:kg1(mArr)+' kg  ·  '+Math.round(res.cgArr)+' mm', ok:res.arrOk, col:'#c53030'}
+    // entier pour le centrage, separateur francais. La couleur vient du point,
+    // qui porte deja la regle navy / bleu ciel / rouge.
+    {p:pts[0],tit:'DÉPART', val:kg1(mDep)+' kg  ·  '+Math.round(res.cgDep)+' mm', ok:res.depOk},
+    {p:pts[1],tit:'ARRIVÉE',val:kg1(mArr)+' kg  ·  '+Math.round(res.cgArr)+' mm', ok:res.arrOk}
   ];
   const boxes=[];
   items.forEach((it,i)=>{
@@ -5824,8 +5806,14 @@ function drawCentrageOverlay(ctx,cv,pts,mDep,mArr,res){
     ctx.font=F_VAL; const wVal=ctx.measureText(it.val).width;
     ctx.font=F_TIT; const wTit=ctx.measureText(it.tit).width;
     ctx.font=F_ST;  const wSt=ctx.measureText(st).width;
+    // Le statut est une PASTILLE arrondie, et non plus un mot pose sur le
+    // fond : meme habillage que les badges « ✓ OK » et « ⚠ HORS LIMITES » de
+    // la carte des resultats, fond vert pale ou rouge pale. La largeur de la
+    // pastille entre dans le calcul de la largeur de l'etiquette, sans quoi
+    // elle deborderait du cadre sur les libelles longs.
+    const bPadX=7, bH=17, wBadge=Math.round(wSt)+bPadX*2;
     const padX=9,padY=7,gap=12;
-    const w=Math.round(Math.max(wVal,wTit+gap+wSt))+padX*2;
+    const w=Math.round(Math.max(wVal,wTit+gap+wBadge))+padX*2;
     const h=13+5+21+padY*2;
     // à droite du point si la place le permet, sinon à gauche
     let x=it.p.x+18, y=it.p.y-h/2;
@@ -5853,9 +5841,20 @@ function drawCentrageOverlay(ctx,cv,pts,mDep,mArr,res){
     ctx.textBaseline='top';
     ctx.font=F_TIT; ctx.fillStyle=it.p.col;
     ctx.fillText(it.tit,x+padX,y+padY);
-    ctx.font=F_ST; ctx.fillStyle=it.ok?'#2f855a':'#c53030';
-    ctx.fillText(st,x+w-padX-ctx.measureText(st).width,y+padY+1);
-    ctx.font=F_VAL; ctx.fillStyle=it.ok?'#1a1a2e':'#c53030';
+    // Pastille de statut : vert pale / vert fonce quand tout va bien, rouge
+    // pale / rouge fonce hors limites. Memes teintes que .badge.ok et
+    // .badge.error de la feuille de style, pour que l'abaque et la carte des
+    // resultats montrent exactement le meme objet.
+    const bx=x+w-padX-wBadge, by=y+padY-2;
+    _roundRect(ctx,bx,by,wBadge,bH,bH/2);
+    ctx.fillStyle=it.ok?'#c6f6d5':'#fed7d7'; ctx.fill();
+    ctx.font=F_ST; ctx.fillStyle=it.ok?'#276749':'#c53030';
+    ctx.fillText(st,bx+bPadX,by+3);
+    // La valeur prend la couleur de son bloc — navy au depart, bleu ciel a
+    // l'arrivee — et non un gris sombre commun aux deux. C'est ce que fait
+    // deja la carte des resultats : l'etiquette posee sur l'abaque lui est
+    // ainsi homogene. En rouge si l'on sort du domaine.
+    ctx.font=F_VAL; ctx.fillStyle=it.ok?it.p.col:HORS;
     ctx.fillText(it.val,x+padX,y+padY+18);
     ctx.textBaseline='alphabetic';
   });
@@ -9062,14 +9061,14 @@ function printPreparation() {
           </div>
         </div>
         <div style="background:#ebf8ff;border:1px solid #90cdf4;border-radius:4px;padding:3px 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-          <div style="font-size:6px;font-weight:700;color:#3182ce;text-transform:uppercase;margin-bottom:1px;">Résultats Départ</div>
+          <div style="font-size:6px;font-weight:700;color:#16213e;text-transform:uppercase;margin-bottom:1px;">Résultats Départ</div>
           <div style="color:#16213e;line-height:1.4;">
             Masse : <strong>${masseDep} kg</strong> · CG : <strong>${cgDep} mm</strong><br>
             Verdict : <strong style="color:${badgeDep.includes('OK')?'#38a169':'#e53e3e'};">${badgeDep}</strong>
           </div>
         </div>
         <div style="background:#fff5f5;border:1px solid #feb2b2;border-radius:4px;padding:3px 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-          <div style="font-size:6px;font-weight:700;color:#e94560;text-transform:uppercase;margin-bottom:1px;">Résultats Arrivée</div>
+          <div style="font-size:6px;font-weight:700;color:#3182ce;text-transform:uppercase;margin-bottom:1px;">Résultats Arrivée</div>
           <div style="color:#16213e;line-height:1.4;">
             Masse : <strong>${masseArr} kg</strong> · CG : <strong>${cgArr} mm</strong><br>
             Verdict : <strong style="color:${badgeArr.includes('OK')?'#38a169':'#e53e3e'};">${badgeArr}</strong>
@@ -10315,9 +10314,12 @@ function compute(){
   document.getElementById("resRoul").textContent=roul;
   document.getElementById("res50").textContent=d50;
   document.getElementById("detISA").textContent=(isa>=0?"+":"")+isa+"°C";
-  document.getElementById("detMF").textContent="x"+mf.toFixed(2);
-  document.getElementById("detWF").textContent="x"+wf.toFixed(2);
-  document.getElementById("detCF").textContent="x"+cf.toFixed(2);
+  // Le libelle du HTML porte deja le signe « × » : ne pas le doubler d'un
+  // « x » ici, sous peine d'afficher « Masse ×x0.99 ». L'atterrissage ecrivait
+  // deja la valeur seule, le decollage non.
+  document.getElementById("detMF").textContent=mf.toFixed(2);
+  document.getElementById("detWF").textContent=wf.toFixed(2);
+  document.getElementById("detCF").textContent=cf.toFixed(2);
   
   // Piste nécessaire = Distance déc. 50ft × marge de sécurité
   const pisteNec = Math.round(d50 * (1 + MARGE_DEC/100) / 5) * 5;
@@ -11582,7 +11584,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-41';
+const APP_VERSION = '12-26-45';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
