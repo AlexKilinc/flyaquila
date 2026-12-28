@@ -6591,10 +6591,17 @@ const K_VENT_DEC = 1.15033;
 // s'en detache visiblement.
 //
 // Le coefficient decroit donc lineairement de sa valeur d'exemple, a
-// l'altitude de l'exemple, jusqu'a 1 au sommet de la planche (8 000 ft). En
-// bas du domaine rien ne change et les exemples publies restent exacts ; en
-// altitude le trace rejoint les courbes imprimees et les distances
-// s'allongent, donc dans le sens prudent.
+// l'altitude de l'exemple, jusqu'a 1 au PLAFOND fixe ci-dessous. En bas du
+// domaine rien ne change et les exemples publies restent exacts ; en altitude
+// le trace se rapproche des courbes imprimees et les distances s'allongent,
+// donc dans le sens prudent.
+//
+// Le plafond retenu, 10 000 ft, est VOLONTAIREMENT au-dessus du sommet de la
+// planche (8 000 ft) : la decroissance est ainsi plus douce, et le
+// coefficient ne retombe jamais tout a fait a 1 dans le domaine utile. Il
+// vaut encore 1,037 au decollage et 1,038 a l'atterrissage a 8 000 ft, de
+// sorte qu'un leger calage sur les exemples du manuel subsiste partout, au
+// lieu de disparaitre d'un coup au sommet de l'abaque.
 //
 // LIMITE ASSUMEE : le manuel ne fournit qu'UN seul trace d'exemple par
 // planche, a 1 800 ft au decollage et 380 ft a l'atterrissage, tous deux en
@@ -6605,7 +6612,7 @@ const K_VENT_DEC = 1.15033;
 // anterieur (coefficient constant).
 const ALT_VENT_EX_ATT  = 380;    // altitude de l'exemple publie, atterrissage
 const ALT_VENT_EX_DEC  = 1800;   // altitude de l'exemple publie, decollage
-const ALT_VENT_PLAFOND = 8000;   // altitude ou le coefficient vaut 1
+const ALT_VENT_PLAFOND = 10000;  // altitude ou le coefficient vaut 1 (hors domaine)
 
 function kVent(K0, altEx, a){
   if(!isFinite(a) || a <= altEx)        return K0;
@@ -11636,7 +11643,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-47';
+const APP_VERSION = '12-26-48';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
