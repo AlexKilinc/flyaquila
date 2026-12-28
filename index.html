@@ -6555,8 +6555,22 @@ function mF_att(m){ return L([[550,0.881],[575,0.895],[600,0.911],[625,0.926],
 // (2,25 a 20 kt). Au-dela d'une dizaine de noeuds les droites sortent du
 // cadre : la valeur est alors le prolongement de la droite, et c'est de toute
 // facon au-dela de la limite de vent arriere de l'avion.
+// Vent de face : table RELEVEE AU PAS DE 1 KT sur les planches 2012, moyenne
+// des courbes propres des deux abaques (atterrissage : entrees 836, 740, 643,
+// 525 et 357 m, dispersion 0,005 ; decollage : 506, 391, 288 et 202 m). Les
+// deux panneaux concordent a 0,002 pres : c'est bien le meme panneau, imprime
+// deux fois, et le modele multiplicatif est justifie (la dispersion entre
+// courbes est inferieure a l'epaisseur du trait).
+// La courbe n'a PAS une pente constante. Elle perd 0,0226 par noeud de 0 a
+// 10 kt, 0,0173 de 10 a 15 kt, puis 0,0132 au-dela : deux ruptures nettes,
+// visibles a l'oeil sur la planche.
+// L'ancienne table n'allait que de 2 en 2 kt. Entre deux points, interpoler
+// lineairement une courbe CONVEXE fait passer la corde AU-DESSUS de la courbe :
+// le trait rouge descendait jusqu'a 0,7 % moins vite que les courbes imprimees,
+// ce qui se voyait a l'oeil sur le panneau vent. Le pas de 1 kt supprime ce
+// biais ; le trait est desormais parallele aux courbes a 0,2 % pres.
 function wF_att(k,d){
-  if(d==="face") return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
+  if(d==="face") return L([[0,1.0000],[1,0.9814],[2,0.9579],[3,0.9352],[4,0.9128],[5,0.8893],[6,0.8663],[7,0.8436],[8,0.8208],[9,0.7974],[10,0.7737],[11,0.7563],[12,0.7394],[13,0.7213],[14,0.7043],[15,0.6873],[16,0.6734],[17,0.6601],[18,0.6468],[19,0.6332],[20,0.6215]],k);
   return L([[0,1.0],[2,1.072],[4,1.143],[6,1.215],[8,1.286],[10,1.358],[12,1.430],[14,1.501],[16,1.573],[18,1.644],[20,1.716]],k);
 }
 
@@ -10934,8 +10948,22 @@ function mF(m){return L([[550,.6492],[575,.6850],[600,.7281],[625,.7753],[650,.8
 // (2,25 a 20 kt). Au-dela d'une dizaine de noeuds les droites sortent du
 // cadre : la valeur est alors le prolongement de la droite, et c'est de toute
 // facon au-dela de la limite de vent arriere de l'avion.
+// Vent de face : table RELEVEE AU PAS DE 1 KT sur les planches 2012, moyenne
+// des courbes propres des deux abaques (atterrissage : entrees 836, 740, 643,
+// 525 et 357 m, dispersion 0,005 ; decollage : 506, 391, 288 et 202 m). Les
+// deux panneaux concordent a 0,002 pres : c'est bien le meme panneau, imprime
+// deux fois, et le modele multiplicatif est justifie (la dispersion entre
+// courbes est inferieure a l'epaisseur du trait).
+// La courbe n'a PAS une pente constante. Elle perd 0,0226 par noeud de 0 a
+// 10 kt, 0,0173 de 10 a 15 kt, puis 0,0132 au-dela : deux ruptures nettes,
+// visibles a l'oeil sur la planche.
+// L'ancienne table n'allait que de 2 en 2 kt. Entre deux points, interpoler
+// lineairement une courbe CONVEXE fait passer la corde AU-DESSUS de la courbe :
+// le trait rouge descendait jusqu'a 0,7 % moins vite que les courbes imprimees,
+// ce qui se voyait a l'oeil sur le panneau vent. Le pas de 1 kt supprime ce
+// biais ; le trait est desormais parallele aux courbes a 0,2 % pres.
 function wF(k,d){
-  if(d==="face")return L([[0,1.0],[2,.958],[4,.913],[6,.866],[8,.821],[10,.775],[12,.741],[14,.705],[16,.674],[18,.648],[20,.623]],k);
+  if(d==="face")return L([[0,1.0000],[1,0.9814],[2,0.9579],[3,0.9352],[4,0.9128],[5,0.8893],[6,0.8663],[7,0.8436],[8,0.8208],[9,0.7974],[10,0.7737],[11,0.7563],[12,0.7394],[13,0.7213],[14,0.7043],[15,0.6873],[16,0.6734],[17,0.6601],[18,0.6468],[19,0.6332],[20,0.6215]],k);
   return L([[0,1.0],[2,1.072],[4,1.143],[6,1.215],[8,1.286],[10,1.358],[12,1.430],[14,1.501],[16,1.573],[18,1.644],[20,1.716]],k);
 }
 // Panneau obstacle du decollage : distance a 50 ft en fonction du roulement.
@@ -12977,7 +13005,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-25';
+const APP_VERSION = '12-26-26';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
