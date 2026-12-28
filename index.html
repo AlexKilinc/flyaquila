@@ -6492,15 +6492,23 @@ function x0_a(cw)     { return Math.round(CA.x_0ft*cw/IMG_W_ATT); }
 // imprimees de l'abaque (suivi de pixels, ajustement quadratique, residu
 // < 1,6 m). La table precedente etait ajustee sur le seul exemple du manuel
 // et s'ecartait du nomogramme jusqu'a 11 % des qu'on s'en eloignait.
-// La ligne MSL est reconstruite a partir de la ligne 2000 ft (rapport 1,108
-// mesure, constant a 0,2 % pres) : le texte « MSL / ISA » du graphe traverse
-// cette courbe et empeche son suivi direct au-dela de +19 degC.
+//
+// RENUMERISEE en decembre 2026 sur la planche VECTORIELLE 2012 (les valeurs
+// precedentes venaient d'un rendu de moindre qualite et lisaient 2 a 4 m TROP
+// BAS, soit -0,42 % de facon systematique a toutes les altitudes, donc dans le
+// sens NON conservatif). Les cinq courbes ont ete suivies de bout en bout, le
+// trace controle par ajustement parabolique le long de chaque courbe : tous
+// les points tombent a moins de 1,3 m de leur parabole, sauf un seul, MSL a
+// +20 degC, ou le libelle « MSL / ISA » du graphe traverse la courbe ; ce
+// point est remplace par la parabole de sa propre courbe. La ligne MSL est
+// donc desormais SUIVIE directement, et non plus reconstruite depuis 2000 ft.
+// Monotonie en temperature et en altitude verifiee, derivee seconde <= 3 m.
 const AC_ATT = [
-  {a:0,    T:[-30,-20,-10,0,10,20,30,40], D:[406,426,446,467,487,507,528,550]},
-  {a:2000, T:[-30,-20,-10,0,10,20,30,40], D:[450,472,494,517,540,562,585,609]},
-  {a:4000, T:[-30,-20,-10,0,10,20,30,40], D:[499,523,548,573,598,624,649,675]},
-  {a:6000, T:[-30,-20,-10,0,10,20,30,40], D:[554,581,608,636,664,692,720,749]},
-  {a:8000, T:[-30,-20,-10,0,10,20,30,40], D:[616,646,677,708,739,770,802,833]},
+  {a:0,    T:[-30,-20,-10,0,10,20,30,40], D:[408,427,448,468,489,510,531,551]},
+  {a:2000, T:[-30,-20,-10,0,10,20,30,40], D:[452,474,496,518,542,564,587,611]},
+  {a:4000, T:[-30,-20,-10,0,10,20,30,40], D:[501,525,549,575,601,626,653,678]},
+  {a:6000, T:[-30,-20,-10,0,10,20,30,40], D:[556,583,611,639,666,695,723,752]},
+  {a:8000, T:[-30,-20,-10,0,10,20,30,40], D:[619,648,680,712,742,773,806,837]},
 ];
 // ── L'APPLICATION SUIT LES COURBES IMPRIMEES ─────────────────────────────
 // Choix explicite de l'exploitant : les distances affichees reproduisent les
@@ -6537,12 +6545,15 @@ const AC_ATT = [
 // CONTROLE INDEPENDANT, decembre 2026. Apres renumerisation des tables du
 // decollage (panneau 1 et panneau masse, voir leurs notes), les deux
 // coefficients de vent, calcules separement sur chaque planche pour reproduire
-// son exemple publie, tombent a 1,1616 (atterrissage) et 1,1503 (decollage) :
+// son exemple publie, tombaient a 1,1616 (atterrissage) et 1,1503 (decollage) :
 // 1 % d'ecart. Avant ces corrections ils differaient de 4,5 % (1,1614 contre
 // 1,2132). Les deux planches presentent donc le MEME decalage systematique
 // d'environ 15 a 16 % entre leurs courbes imprimees et leurs traces d'exemple,
 // ce qui est coherent et conforte les nouvelles tables : l'ancien 1,2132
 // n'etait gonfle que par une base de depart trop haute.
+// Depuis la renumerisation de AC_ATT, le coefficient de l'atterrissage vaut
+// 1,18202 : l'ecart entre les deux planches remonte a 2,7 %, la base de
+// l'atterrissage ayant gagne 0,42 %. Les deux restent du meme ordre.
 //
 // Mettre les deux coefficients a 1 et retablir les rapports obstacle a 0,4213
 // et 1,8325 ramene l'application sur les courbes imprimees, au prix de
@@ -6560,7 +6571,12 @@ const AC_ATT = [
 // donc aucun decrochement au bord du panneau.
 // Le vent ARRIERE ne serait de toute facon pas calable : majorer la correction
 // de vent arriere reviendrait a REDUIRE une penalite.
-const K_VENT_ATT = 1.1614;
+// K_VENT_ATT a ete RECALE en decembre 2026 apres la renumerisation de AC_ATT
+// ci-dessus : la base de depart ayant gagne 2,8 m sur l'exemple du manuel, le
+// coefficient passe de 1,1614 a 1,18202 pour que cet exemple (20 degC, 380 ft,
+// 659 kg, 9 kt de face) retombe exactement sur les 375 m / 160 m publies.
+// Ce recalage ne touche QUE le panneau vent de l'atterrissage.
+const K_VENT_ATT = 1.18202;
 const K_VENT_DEC = 1.15033;
 
 function bR_att(t,a){
@@ -11584,7 +11600,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-45';
+const APP_VERSION = '12-26-46';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
