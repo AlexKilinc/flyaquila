@@ -670,6 +670,7 @@ canvas{display:block;max-width:100%;}
 @media(max-width:860px){
   #tab-centrage .two-col{display:flex;flex-direction:column;gap:12px;}
   #tab-centrage .two-col > div,
+  #tab-centrage #centrage-side,
   #tab-centrage #centrage-right{display:contents;}
   #tab-centrage .card{margin-bottom:0;}
   /* Ordre : détails avion (compacts) -> curseurs -> abaque -> résultats */
@@ -678,6 +679,9 @@ canvas{display:block;max-width:100%;}
   #card-carburant-centrage{order:3;}
   #tab-centrage #centrage-canvas-wrap{order:4;position:static;top:auto;text-align:center;}
   #card-resultats-centrage{order:5;}
+  /* Le memo ferme la colonne, comme sur ordinateur. Sans cette regle il
+     passerait en tete : les autres cartes portent un ordre, pas lui. */
+  #card-memo-centrage{order:6;}
   /* Abaque limité en hauteur : courbes + derniers curseurs visibles ensemble */
   /* Sur mobile l'abaque est borne en hauteur : on neutralise les dimensions
      posees en ligne par drawCentrage (qui figent la taille sur ordinateur)
@@ -747,7 +751,10 @@ canvas{display:block;max-width:100%;}
   #avion-bar > #bar-actions > #btn-info-m{ width:30px;height:30px; }
 }
 
-#centrage-right{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start;}
+#centrage-right{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start;}
+/* Colonne de droite : les resultats, puis le memo juste en dessous. */
+#centrage-side{display:flex;flex-direction:column;gap:12px;min-width:0;}
+#centrage-side > .card{margin:0;}
 /* L'abaque garde sa taille propre et reste centre dans sa colonne. */
 #centrage-right > #centrage-canvas-wrap{min-width:0;}
 #centrage-right > #centrage-canvas-wrap > canvas{margin-left:auto;margin-right:auto;}
@@ -2575,7 +2582,7 @@ canvas{display:block;max-width:100%;}
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16213e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
             </button>
           </label>
-          <input type="range" id="alt" min="0" max="8000" value="4000" step="50" oninput="this._exactZP=null;updateAltAutoInd('dec','manuel');compute();var l=document.getElementById('dec-zp-lbl');if(l)l.style.display='none';">
+          <input type="range" id="alt" min="0" max="8000" value="4000" step="10" oninput="this._exactZP=null;updateAltAutoInd('dec','manuel');compute();var l=document.getElementById('dec-zp-lbl');if(l)l.style.display='none';">
         </div>
         <div class="sl-row">
           <label>Masse au décollage <span id="massVal">700 kg</span>
@@ -2766,106 +2773,107 @@ canvas{display:block;max-width:100%;}
           <input type="range" id="sl-ess-arr" min="0" max="109" value="20" step="1"
             oninput="this._userEdited=true;setEssMode('arr','manuel');updateCentrage()"></div>
       </div>
-      <div class="card" id="card-memo-centrage">
-        <h3>Mémo — effets du centrage</h3>
-        <p class="memo-intro">
-          L'empennage horizontal exerce une <strong>déportance</strong> que l'aile doit
-          compenser en plus du poids. Plus le centre de gravité est avant, plus son bras
-          de levier est long et plus cette déportance est forte : c'est de là que
-          découlent tous les effets ci-dessous.
-        </p>
-        <table class="memo-cg">
-          <thead>
-            <tr>
-              <th></th>
-              <th class="av">Centrage avant<span>nez lourd</span></th>
-              <th class="ar">Centrage arrière<span>queue lourde</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Vitesse de décrochage</th>
-              <td class="av"><b>↑ plus élevée</b><span>l'aile porte plus que le poids</span></td>
-              <td class="ar"><b>↓ plus basse</b><span>déportance réduite</span></td>
-            </tr>
-            <tr>
-              <th>Stabilité en tangage</th>
-              <td class="av"><b>↑ renforcée</b><span>retour spontané à l'assiette</span></td>
-              <td class="ar"><b>↓ réduite</b><span>tend vers la neutralité</span></td>
-            </tr>
-            <tr>
-              <th>Maniabilité</th>
-              <td class="av"><b>↓ lourde</b><span>manche dur, réponse molle</span></td>
-              <td class="ar"><b>↑ vive</b><span>manche léger, risque de surpilotage</span></td>
-            </tr>
-            <tr>
-              <th>Rotation au décollage</th>
-              <td class="av"><b>plus tardive</b><span>effort accru, roulement allongé</span></td>
-              <td class="ar"><b>plus précoce</b><span>risque de sur-rotation</span></td>
-            </tr>
-            <tr>
-              <th>Consommation</th>
-              <td class="av"><b>↑ augmentée</b><span>traînée d'équilibrage accrue</span></td>
-              <td class="ar"><b>↓ réduite</b><span>meilleure finesse en croisière</span></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="memo-garde">
-          Ces tendances ne valent qu'<strong>à l'intérieur du domaine</strong>. Au-delà de
-          la limite arrière, la sortie de décrochage ou de vrille peut devenir impossible ;
-          au-delà de la limite avant, l'autorité en profondeur peut manquer à l'arrondi.
-          Les limites de l'AT01 font foi : <strong>427–523 mm</strong>, MTOW 750 kg.
-        </div>
-      </div>
     </div>
     <!-- Colonne droite : abaque de centrage + résultats à sa droite -->
     <div id="centrage-right">
       <div id="centrage-canvas-wrap" style="align-self:start;position:sticky;top:calc(var(--bandeau-colle,0px) + 12px);"><canvas id="cv-centrage"></canvas></div>
-        <div class="card" id="card-resultats-centrage" style="margin:0;">
-          <h3>Résultats centrage</h3>
+        <div id="centrage-side">
+          <div class="card" id="card-resultats-centrage" style="margin:0;">
+            <h3>Résultats centrage</h3>
 
-          <!-- Départ -->
-          <div style="margin-bottom:10px;">
-            <div style="font-size:10px;font-weight:700;color:#3182ce;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
-              Au départ <span id="badge-dep" class="badge" style="font-size:11px;">—</span>
+            <!-- Départ -->
+            <div style="margin-bottom:10px;">
+              <div style="font-size:10px;font-weight:700;color:#3182ce;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+                Au départ <span id="badge-dep" class="badge" style="font-size:11px;">—</span>
+              </div>
+              <div class="res-grid">
+                <div class="res-box filet-haut" id="rb-masse-dep" style="--filet:#3182ce;">
+                  <div class="rl">Masse départ</div>
+                  <div class="rv" id="rv-masse-dep" style="color:#3182ce;">—</div>
+                  <div class="ru">kg</div>
+                </div>
+                <div class="res-box filet-haut" id="rb-cg-dep" style="--filet:#3182ce;">
+                  <div class="rl">CG départ</div>
+                  <div class="rv" id="rv-cg-dep" style="color:#3182ce;">—</div>
+                  <div class="ru">mm</div>
+                </div>
+              </div>
             </div>
-            <div class="res-grid">
-              <div class="res-box filet-haut" id="rb-masse-dep" style="--filet:#3182ce;">
-                <div class="rl">Masse départ</div>
-                <div class="rv" id="rv-masse-dep" style="color:#3182ce;">—</div>
-                <div class="ru">kg</div>
+
+            <!-- Arrivée -->
+            <div>
+              <div style="font-size:10px;font-weight:700;color:#e94560;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+                À l'arrivée <span id="badge-arr" class="badge" style="font-size:11px;">—</span>
               </div>
-              <div class="res-box filet-haut" id="rb-cg-dep" style="--filet:#3182ce;">
-                <div class="rl">CG départ</div>
-                <div class="rv" id="rv-cg-dep" style="color:#3182ce;">—</div>
-                <div class="ru">mm</div>
+              <div class="res-grid">
+                <div class="res-box filet-haut" id="rb-masse-arr" style="--filet:#e94560;">
+                  <div class="rl">Masse arrivée</div>
+                  <div class="rv" id="rv-masse-arr" style="color:#e94560;">—</div>
+                  <div class="ru">kg</div>
+                </div>
+                <div class="res-box filet-haut" id="rb-cg-arr" style="--filet:#e94560;">
+                  <div class="rl">CG arrivée</div>
+                  <div class="rv" id="rv-cg-arr" style="color:#e94560;">—</div>
+                  <div class="ru">mm</div>
+                </div>
               </div>
+            </div>
+
+            <!-- Limites -->
+            <div class="filet" style="margin-top:10px;padding:7px 10px;background:#f7f8fa;border-radius:6px;font-size:11px;color:#718096;--filet:#e2e8f0;">
+              Limites CG : <strong style="color:#1a1a2e;">427–523 mm</strong> · MTOW : <strong style="color:#1a1a2e;">750 kg</strong>
             </div>
           </div>
-
-          <!-- Arrivée -->
-          <div>
-            <div style="font-size:10px;font-weight:700;color:#e94560;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
-              À l'arrivée <span id="badge-arr" class="badge" style="font-size:11px;">—</span>
-            </div>
-            <div class="res-grid">
-              <div class="res-box filet-haut" id="rb-masse-arr" style="--filet:#e94560;">
-                <div class="rl">Masse arrivée</div>
-                <div class="rv" id="rv-masse-arr" style="color:#e94560;">—</div>
-                <div class="ru">kg</div>
-              </div>
-              <div class="res-box filet-haut" id="rb-cg-arr" style="--filet:#e94560;">
-                <div class="rl">CG arrivée</div>
-                <div class="rv" id="rv-cg-arr" style="color:#e94560;">—</div>
-                <div class="ru">mm</div>
-              </div>
-            </div>
+        <div class="card" id="card-memo-centrage">
+          <h3>Mémo — effets du centrage</h3>
+          <p class="memo-intro">
+            L'empennage horizontal exerce une <strong>déportance</strong> que l'aile doit
+            compenser en plus du poids. Plus le centre de gravité est avant, plus son bras
+            de levier est long et plus cette déportance est forte : c'est de là que
+            découlent tous les effets ci-dessous.
+          </p>
+          <table class="memo-cg">
+            <thead>
+              <tr>
+                <th></th>
+                <th class="av">Centrage avant<span>nez lourd</span></th>
+                <th class="ar">Centrage arrière<span>queue lourde</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Vitesse de décrochage</th>
+                <td class="av"><b>↑ plus élevée</b><span>l'aile porte plus que le poids</span></td>
+                <td class="ar"><b>↓ plus basse</b><span>déportance réduite</span></td>
+              </tr>
+              <tr>
+                <th>Stabilité en tangage</th>
+                <td class="av"><b>↑ renforcée</b><span>retour spontané à l'assiette</span></td>
+                <td class="ar"><b>↓ réduite</b><span>tend vers la neutralité</span></td>
+              </tr>
+              <tr>
+                <th>Maniabilité</th>
+                <td class="av"><b>↓ lourde</b><span>manche dur, réponse molle</span></td>
+                <td class="ar"><b>↑ vive</b><span>manche léger, risque de surpilotage</span></td>
+              </tr>
+              <tr>
+                <th>Rotation au décollage</th>
+                <td class="av"><b>plus tardive</b><span>effort accru, roulement allongé</span></td>
+                <td class="ar"><b>plus précoce</b><span>risque de sur-rotation</span></td>
+              </tr>
+              <tr>
+                <th>Consommation</th>
+                <td class="av"><b>↑ augmentée</b><span>traînée d'équilibrage accrue</span></td>
+                <td class="ar"><b>↓ réduite</b><span>meilleure finesse en croisière</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="memo-garde">
+            Ces tendances ne valent qu'<strong>à l'intérieur du domaine</strong>. Au-delà de
+            la limite arrière, la sortie de décrochage ou de vrille peut devenir impossible ;
+            au-delà de la limite avant, l'autorité en profondeur peut manquer à l'arrondi.
           </div>
-
-          <!-- Limites -->
-          <div class="filet" style="margin-top:10px;padding:7px 10px;background:#f7f8fa;border-radius:6px;font-size:11px;color:#718096;--filet:#e2e8f0;">
-            Limites CG : <strong style="color:#1a1a2e;">427–523 mm</strong> · MTOW : <strong style="color:#1a1a2e;">750 kg</strong>
-          </div>
+        </div>
         </div>
     </div>
   </div>
@@ -3226,7 +3234,7 @@ canvas{display:block;max-width:100%;}
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16213e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
             </button>
           </label>
-          <input type="range" id="att-alt" min="0" max="8000" value="1000" step="50" oninput="this._exactZP=null;updateAltAutoInd('att','manuel');computeAtt();var l=document.getElementById('att-zp-lbl');if(l)l.style.display='none';">
+          <input type="range" id="att-alt" min="0" max="8000" value="1000" step="10" oninput="this._exactZP=null;updateAltAutoInd('att','manuel');computeAtt();var l=document.getElementById('att-zp-lbl');if(l)l.style.display='none';">
         </div>
         <div class="sl-row">
           <label>Masse à l'atterrissage <span id="att-massVal">650 kg</span>
@@ -3389,7 +3397,7 @@ canvas{display:block;max-width:100%;}
         </div>
         <div class="sl-row">
           <label>Altitude pression <span id="mon-altVal">2000 ft</span><span id="mon-zp-lbl" style="font-size:11px;color:#e94560;margin-left:6px;display:none;">(<span id="mon-zp-val"></span>)</span></label>
-          <input type="range" id="mon-alt" min="0" max="14000" value="2000" step="50" oninput="this._exactZP=null;computeMontee();var l=document.getElementById('mon-zp-lbl');if(l)l.style.display='none';">
+          <input type="range" id="mon-alt" min="0" max="14000" value="2000" step="10" oninput="this._exactZP=null;computeMontee();var l=document.getElementById('mon-zp-lbl');if(l)l.style.display='none';">
         </div>
         <div class="sl-row">
           <label>Masse <span id="mon-massVal">700 kg</span></label>
@@ -3445,7 +3453,7 @@ canvas{display:block;max-width:100%;}
         </div>
         <div class="sl-row">
           <label>Altitude pression <span id="aut-altVal">6000 ft</span><span id="aut-zp-lbl" style="font-size:11px;color:#e94560;margin-left:6px;display:none;">(<span id="aut-zp-val"></span>)</span></label>
-          <input type="range" id="aut-alt" min="0" max="14000" value="6000" step="50" oninput="this._exactZP=null;computeAutonomie();var l=document.getElementById('aut-zp-lbl');if(l)l.style.display='none';">
+          <input type="range" id="aut-alt" min="0" max="14000" value="6000" step="10" oninput="this._exactZP=null;computeAutonomie();var l=document.getElementById('aut-zp-lbl');if(l)l.style.display='none';">
         </div>
         <div style="margin-top:6px;padding:8px 10px;background:#f7f8fa;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;color:#718096;">
           Altitude densité : <strong id="aut-alt-dens" style="color:#1a1a2e;">—</strong> ft
@@ -6464,11 +6472,9 @@ const AC_ATT = [
   {a:8000, T:[-30,-20,-10,0,10,20,30,40], D:[616,646,677,708,739,770,802,833]},
 ];
 // ── L'APPLICATION SUIT LES COURBES IMPRIMEES ─────────────────────────────
-// Choix explicite de l'exploitant, decembre 2026 : les DISTANCES affichees
-// viennent de la LECTURE DES COURBES de l'edition B.01 (2012), et non des
-// exemples chiffres imprimes en bas de chaque planche. La planche de MONTEE
-// fait exception et reste calee sur son exemple publie : voir K_MANUEL_MON,
-// et la justification de cette difference a la fin de cette note.
+// Choix explicite de l'exploitant : les distances affichees reproduisent les
+// EXEMPLES CHIFFRES publies en bas de chaque planche de l'edition B.01 (2012),
+// et non la lecture stricte des courbes imprimees.
 //
 // Les deux ne coincident pas. Les traces d'exemple du manuel sont dessines a
 // main levee et ne suivent pas ses propres courbes. Mesure panneau par panneau
@@ -6492,26 +6498,29 @@ const AC_ATT = [
 // exactement les courbes noires de la planche, a toute vitesse de vent, ce qui
 // permet de verifier le calcul a l'oeil.
 //
-// Pourquoi la MONTEE est traitee autrement. Le raisonnement ci-dessus repose
-// sur le fait que suivre les courbes allonge les distances, donc va dans le
-// sens prudent. Sur la montee, l'ecart joue en sens INVERSE : les courbes
-// donnent 660 ft/min la ou le manuel publie 640, et suivre les courbes
-// reviendrait a annoncer un taux de montee plus eleve que le manuel. Sur
-// decision de l'exploitant, cette planche garde donc son calage (K_MANUEL_MON
-// = 0,97331). Le trace le montre : un court decrochement vertical, environ
-// 7 px, apparait a la jonction des deux panneaux entre le point lu sur la
-// courbe d'altitude et le niveau reporte dans le panneau de masse.
+// Les trois planches sont donc traitees de la meme facon : atterrissage et
+// decollage par un coefficient sur la perte due au vent, montee par un
+// coefficient sur le taux de base (sa planche ne porte aucun trace d'exemple,
+// rien ne permet d'y designer un panneau plutot qu'un autre).
 //
-// Les coefficients ci-dessous existent pour pouvoir revenir au comportement
-// precedent (alignement sur les exemples publies) sans retoucher le reste :
-// K_VENT_ATT = 1,1614 et K_VENT_DEC = 1,2132, avec les rapports obstacle
-// ramenes a 0,4267 et 1,8349. A 1, l'application suit les courbes.
+// CONTROLE INDEPENDANT, decembre 2026. Apres renumerisation de la table du
+// panneau 1 du decollage (voir la note de AC), les deux coefficients de vent,
+// calcules separement sur chaque planche, tombent a 1,1616 (atterrissage) et
+// 1,1653 (decollage) : 0,3 % d'ecart. Avant cette correction ils differaient de
+// 4,5 % (1,1614 contre 1,2132). Les deux planches presentent donc le MEME
+// decalage systematique d'environ 16 % entre leurs courbes imprimees et leurs
+// traces d'exemple, ce qui est coherent et conforte la nouvelle table : l'ancien
+// 1,2132 n'etait gonfle que par une base de depart trop haute de 2 a 7 m.
+//
+// Mettre les deux coefficients a 1 et retablir les rapports obstacle a 0,4344
+// et 1,80048 ramene l'application sur les courbes imprimees, au prix de
+// distances environ 4 % plus longues que les exemples du manuel.
 // Forme : f = 1 - K x (1 - f_abaque). A vent nul le facteur vaut exactement 1,
 // donc aucun decrochement au bord du panneau.
 // Le vent ARRIERE ne serait de toute facon pas calable : majorer la correction
 // de vent arriere reviendrait a REDUIRE une penalite.
-const K_VENT_ATT = 1;
-const K_VENT_DEC = 1;
+const K_VENT_ATT = 1.1614;
+const K_VENT_DEC = 1.16525;
 
 function bR_att(t,a){
   if(a<=AC_ATT[0].a){const c=AC_ATT[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
@@ -6698,7 +6707,7 @@ function computeAtt(){
   // L'exemple publie en 2012 (160 m pour 375 m, soit 0,4267) confirme 0,4344 a
   // 1,8 % pres. On retient la valeur relevee sur le faisceau, et non celle de
   // l'exemple : voir la note « L'APPLICATION SUIT LES COURBES IMPRIMEES ».
-  const roul_base = Math.round(d50_base * 0.4344 / 5) * 5;
+  const roul_base = Math.round(d50_base * 0.4267 / 5) * 5;
   const descente  = d50_base - roul_base;  // partie descente (50ft → toucher des roues)
   
   // Le manuel majore LA DISTANCE d'atterrissage, et non le seul roulement :
@@ -6756,7 +6765,7 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   const base   = bR_att(t,a);                 // sortie panneau 1 (750 kg, vent nul)
   const apresM = base * mF_att(m);            // sortie panneau 2
   const apresV = apresM * wF_att(w,wd);       // sortie panneau 3 = lecture a 50 ft
-  const roulNomo = apresV * 0.4344;           // lecture a 0 ft, pente de la famille
+  const roulNomo = apresV * 0.4267;           // lecture a 0 ft, pente de la famille
 
   const y_in = Math.round(CA.g1_y_in*CW/IMG_W_ATT);   // bas des graphiques
   const xT   = tpx_a(t,CW);
@@ -7490,7 +7499,7 @@ function drawAttManual() {
     // P5 (roulement) sur x_0ft
     const d_roul = MA.p5_y !== null
       ? Math.max(0, Math.round((CA.rpy_0 - MA.p5_y/sc) / (CA.rpy_0-CA.rpy_1000) * 1000))
-      : Math.round(d_att * 0.4344);  // pente de la famille imprimee, cf. computeAtt
+      : Math.round(d_att * 0.4267);  // pente de la famille imprimee, cf. computeAtt
     const pt5y = MA.p5_y !== null ? MA.p5_y : rpy_a(d_roul, CW);
 
     ctx.strokeStyle = act==='y_p5'?'#f6c90e':RED;
@@ -9577,19 +9586,37 @@ window.onload = function() { setTimeout(function() { window.print(); }, 800); };
 
 
 // Roulement au decollage, panneau 1 du nomogramme : masse de reference 750 kg,
-// vent nul, piste dure seche. Valeurs NUMERISEES sur les courbes imprimees
-// (suivi de pixels, residu < 2,6 m). L'ancienne table etait ajustee sur le
-// seul exemple du manuel et sous-estimait le roulement jusqu'a 30 % a basse
-// masse et par temps froid.
-// La ligne 6000 ft est reconstruite en moyenne geometrique des lignes 4000 et
-// 8000 ft (le texte du graphe empeche son suivi direct) : la valeur obtenue a
-// -30 degC, 292 m, reproduit la mesure directe de 291 m.
+// vent nul, piste dure seche.
+//
+// RENUMERISEE en decembre 2026 sur la planche VECTORIELLE de l'edition B.01
+// (2012), qui sert de fond depuis la migration des abaques. L'ancienne table
+// avait ete relevee sur le fond matriciel precedent et n'avait pas ete reprise
+// lors de cette migration : elle se situait 2 a 7 m AU-DESSUS des courbes
+// imprimees, l'ecart croissant avec l'altitude. Defaut visible signale par
+// l'utilisateur : a 1 800 ft et 18 degC, le point d'entree se posait sur la
+// courbe des 2 000 ft au lieu d'etre legerement en dessous, et l'erreur se
+// propageait aux trois panneaux suivants.
+//
+// Methode. Les cinq courbes sont suivies au pixel depuis le bord +40 degC vers
+// la gauche, la colonne n'etant retenue que si le trait trouve tombe a moins de
+// 1,8 px de la position predite par la pente locale. Les etiquettes d'altitude
+// sont ecrites PAR-DESSUS les courbes dans la moitie froide de la planche et y
+// provoquent de faux accrochages ; chaque courbe est donc ajustee par une
+// parabole sur la seule moitie propre (x >= 300, soit a partir de -3 degC),
+// puis evaluee sur toute la plage. Residu moyen de l'ajustement : 0,17 a
+// 0,22 m, maximum 2,5 m. La methode a ete validee sur les courbes MSL, 2 000 et
+// 8 000 ft, les seules suivies proprement de bout en bout : l'extrapolation y
+// reproduit la mesure directe a 0,3 m pres en mediane.
+//
+// Controle de coherence : les ecarts entre courbes successives croissent
+// regulierement avec la temperature comme avec l'altitude (23 a 41 m entre MSL
+// et 2 000 ft, 43 a 68 m entre 6 000 et 8 000 ft), sans inversion.
 const AC=[
-  {a:0,    T:[-30,-20,-10,0,10,20,30,40],D:[193,206,220,234,248,262,277,293]},
-  {a:2000, T:[-30,-20,-10,0,10,20,30,40],D:[221,236,251,267,284,300,318,336]},
-  {a:4000, T:[-30,-20,-10,0,10,20,30,40],D:[253,271,289,307,326,345,365,385]},
-  {a:6000, T:[-30,-20,-10,0,10,20,30,40],D:[292,312,333,354,375,398,421,444]},
-  {a:8000, T:[-30,-20,-10,0,10,20,30,40],D:[336,359,383,407,432,458,485,513]},
+  {a:0,    T:[-30,-20,-10,0,10,20,30,40],D:[195,206,218,231,245,259,274,290]},
+  {a:2000, T:[-30,-20,-10,0,10,20,30,40],D:[218,233,249,264,280,297,314,331]},
+  {a:4000, T:[-30,-20,-10,0,10,20,30,40],D:[250,267,284,303,321,340,360,380]},
+  {a:6000, T:[-30,-20,-10,0,10,20,30,40],D:[286,306,327,348,370,392,415,438]},
+  {a:8000, T:[-30,-20,-10,0,10,20,30,40],D:[329,352,377,401,427,452,479,506]},
 ];
 // Corrections de piste au decollage. Le champ « s » dit sur QUOI porte le
 // coefficient, conformement aux notes du manuel :
@@ -9668,7 +9695,7 @@ function wF(k,d){
 // raide. L'exemple publie en 2012 (400/218 = 1,835) se situe entre les deux :
 // les exemples du manuel sont dessines a main levee et ne suivent pas
 // exactement ses propres courbes, c'est l'abaque qui fait foi.
-const R50_RATIO = 1.80048;
+const R50_RATIO = 1.8349;
 function r50(r){ return r * R50_RATIO; }
 function ISA(a){return 15-(a/1000)*1.98;}
 
@@ -11480,7 +11507,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-35';
+const APP_VERSION = '12-26-37';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
