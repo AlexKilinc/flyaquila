@@ -6457,36 +6457,43 @@ const AC_ATT = [
   {a:6000, T:[-30,-20,-10,0,10,20,30,40], D:[554,581,608,636,664,692,720,749]},
   {a:8000, T:[-30,-20,-10,0,10,20,30,40], D:[616,646,677,708,739,770,802,833]},
 ];
-// ── CALAGE SUR LES EXEMPLES PUBLIES DU MANUEL ──────────────────────────────
-// Choix explicite de l'exploitant : les distances affichees sont alignees sur
-// les exemples chiffres de l'edition B.01 (2012) plutot que sur la lecture
-// stricte des courbes imprimees.
-// Pourquoi : les traces d'exemple du manuel sont dessines a main levee et ne
-// suivent pas ses propres courbes. Mesure panneau par panneau sur l'exemple
-// d'atterrissage (380 ft / 20 degC / 659 kg / 9 kt, resultat publie 375 m) :
-//   panneau temperature-altitude  modele 517 m   trace du manuel 529 m
-//   panneau masse                 x0,948         x0,938
-//   panneau VENT                  x0,797         x0,756   <- l'ecart est ici
-//   panneau obstacle              x0,4344        x0,4267
-// L'ecart se concentre donc dans le panneau vent, a 5,3 %. C'est la qu'est
-// porte le calage, et nulle part ailleurs : le trace rouge suit ainsi la
-// construction dessinee dans le manuel panneau par panneau, au lieu d'etre
-// decale partout comme il l'etait avec un coefficient sur la distance de base.
-// Forme retenue : f = 1 - K x (1 - f_abaque). A vent nul le facteur vaut
-// exactement 1, donc aucun decrochement au bord du panneau ; la perte due au
-// vent est majoree de 16 % (atterrissage) et 21 % (decollage).
-// ATTENTION, DEUX POINTS :
-//  - le calage va dans le sens OPTIMISTE (distances plus courtes que la
-//    lecture de l'abaque) ;
-//  - comme il porte sur la perte due au vent, l'ecart CROIT avec le vent : nul
-//    a vent nul, il vaut -4 % vers 9 kt (le point sur lequel il est calibre) et
-//    atteint -10 % a 20 kt de vent de face.
-// Le vent ARRIERE n'est pas calage : majorer la correction de vent arriere
-// reviendrait a REDUIRE une penalite, ce qu'aucun exemple ne justifie.
-// Mettre les deux coefficients a 1 et retablir les rapports 0,4344 et 1,800
-// ramene l'application sur les courbes imprimees.
-const K_VENT_ATT = 1.1614;   // 375 m sur l'exemple d'atterrissage (9 kt)
-const K_VENT_DEC = 1.2132;   // 218 m sur l'exemple de decollage (8 kt)
+// ── L'APPLICATION SUIT LES COURBES IMPRIMEES ─────────────────────────────
+// Choix explicite de l'exploitant, decembre 2026 : les distances affichees
+// viennent de la LECTURE DES COURBES de l'edition B.01 (2012), et non des
+// exemples chiffres imprimes en bas de chaque planche.
+//
+// Les deux ne coincident pas. Les traces d'exemple du manuel sont dessines a
+// main levee et ne suivent pas ses propres courbes. Mesure panneau par panneau
+// sur l'exemple d'atterrissage (380 ft / 20 degC / 659 kg / 9 kt, resultat
+// publie 375 m) :
+//   panneau temperature-altitude  courbes 517 m   trace du manuel 529 m
+//   panneau masse                 x0,948          x0,938
+//   panneau VENT                  x0,7955         x0,756   <- l'essentiel
+//   panneau obstacle              x0,4344         x0,4267
+//
+// Le facteur de vent des courbes imprimees a ete verifie en suivant au pixel,
+// du bord 20 kt vers 0 kt, quatre courbes independantes : 0,7955 a 9 kt avec un
+// ecart-type de 0,0009. Le trace d'exemple, lui, entre a 492 m et ressort a
+// 372 m (ce trait n'est pas une graduation, et il part bien de la verticale des
+// 9 kt), soit 0,756 — 4,2 % plus bas. Meme ecart au decollage : les courbes
+// donnent 229 m de roulement la ou le manuel publie 218 m.
+//
+// Consequence assumee : l'application affiche des distances PLUS LONGUES que
+// les exemples du manuel (environ 4 % au vent de l'exemple, davantage par vent
+// fort), donc dans le sens prudent. En contrepartie, le trait rouge recouvre
+// exactement les courbes noires de la planche, a toute vitesse de vent, ce qui
+// permet de verifier le calcul a l'oeil.
+//
+// Les coefficients ci-dessous existent pour pouvoir revenir au comportement
+// precedent (alignement sur les exemples publies) sans retoucher le reste :
+// K_VENT_ATT = 1,1614 et K_VENT_DEC = 1,2132, avec les rapports obstacle
+// ramenes a 0,4267 et 1,8349. A 1, l'application suit les courbes.
+// Forme : f = 1 - K x (1 - f_abaque). A vent nul le facteur vaut exactement 1,
+// donc aucun decrochement au bord du panneau.
+// Le vent ARRIERE ne serait de toute facon pas calable : majorer la correction
+// de vent arriere reviendrait a REDUIRE une penalite.
+const K_VENT_ATT = 1;
+const K_VENT_DEC = 1;
 
 function bR_att(t,a){
   if(a<=AC_ATT[0].a){const c=AC_ATT[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
@@ -6671,9 +6678,9 @@ function computeAtt(){
   // mais fait sur la planche de 2003, dont le faisceau differe de 2 % de celui
   // de 2012.
   // L'exemple publie en 2012 (160 m pour 375 m, soit 0,4267) confirme 0,4344 a
-  // 1,8 % pres — l'ecart tient a ce que les exemples du manuel sont dessines a
-  // main levee, voir la note sur le panneau vent plus bas.
-  const roul_base = Math.round(d50_base * 0.4267 / 5) * 5;
+  // 1,8 % pres. On retient la valeur relevee sur le faisceau, et non celle de
+  // l'exemple : voir la note « L'APPLICATION SUIT LES COURBES IMPRIMEES ».
+  const roul_base = Math.round(d50_base * 0.4344 / 5) * 5;
   const descente  = d50_base - roul_base;  // partie descente (50ft → toucher des roues)
   
   // Le manuel majore LA DISTANCE d'atterrissage, et non le seul roulement :
@@ -6731,7 +6738,7 @@ function drawAtt(t,a,m,w,wd,d50,roul){
   const base   = bR_att(t,a);                 // sortie panneau 1 (750 kg, vent nul)
   const apresM = base * mF_att(m);            // sortie panneau 2
   const apresV = apresM * wF_att(w,wd);       // sortie panneau 3 = lecture a 50 ft
-  const roulNomo = apresV * 0.4267;           // lecture a 0 ft, pente de la famille
+  const roulNomo = apresV * 0.4344;           // lecture a 0 ft, pente de la famille
 
   const y_in = Math.round(CA.g1_y_in*CW/IMG_W_ATT);   // bas des graphiques
   const xT   = tpx_a(t,CW);
@@ -7465,7 +7472,7 @@ function drawAttManual() {
     // P5 (roulement) sur x_0ft
     const d_roul = MA.p5_y !== null
       ? Math.max(0, Math.round((CA.rpy_0 - MA.p5_y/sc) / (CA.rpy_0-CA.rpy_1000) * 1000))
-      : Math.round(d_att * 0.4267);  // pente de la famille imprimee, cf. computeAtt
+      : Math.round(d_att * 0.4344);  // pente de la famille imprimee, cf. computeAtt
     const pt5y = MA.p5_y !== null ? MA.p5_y : rpy_a(d_roul, CW);
 
     ctx.strokeStyle = act==='y_p5'?'#f6c90e':RED;
@@ -7884,7 +7891,7 @@ const AC_MON = [
 // panneau plutot qu'a l'autre : le coefficient porte donc sur le taux de base.
 // Il va ici dans le sens CONSERVATEUR, puisqu'il REDUIT le taux de montee.
 // Le mettre a 1 ramene l'application sur les courbes imprimees.
-const K_MANUEL_MON = 0.97331;
+const K_MANUEL_MON = 1;
 function bR_mon(t,a){ return bR_mon_abaque(t,a) * K_MANUEL_MON; }
 function bR_mon_abaque(t,a){
   if(a<=AC_MON[0].a){const c=AC_MON[0];return L(c.T.map((x,i)=>[x,c.D[i]]),t);}
@@ -9635,7 +9642,7 @@ function wF(k,d){
 // raide. L'exemple publie en 2012 (400/218 = 1,835) se situe entre les deux :
 // les exemples du manuel sont dessines a main levee et ne suivent pas
 // exactement ses propres courbes, c'est l'abaque qui fait foi.
-const R50_RATIO = 1.8349;
+const R50_RATIO = 1.80048;
 function r50(r){ return r * R50_RATIO; }
 function ISA(a){return 15-(a/1000)*1.98;}
 
@@ -11447,7 +11454,7 @@ const LS_ADMIN_AUTH = 'aquila_admin_auth_v1'; // Timestamp de la dernière saisi
 // ===== VERSION PUBLIÉE =====
 // Format : mois-année-itération. À incrémenter à CHAQUE publication ;
 // affichée en bas de la fenêtre « Informations & mentions légales ».
-const APP_VERSION = '12-26-32';
+const APP_VERSION = '12-26-33';
 
 // ===== SUPABASE (authentification cloud) =====
 // Renseigner ces DEUX valeurs après création du projet Supabase
